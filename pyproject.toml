@@ -110,4 +110,9 @@ branch = true
 show_missing = true
 fail_under = 80
 skip_covered = true
-exclude_also = ["if TYPE_CHECKING:", "raise NotImplementedError", '^\s*\.\.\.$']
+exclude_also = [
+    "if TYPE_CHECKING:",
+    "raise NotImplementedError",
+    '^\s*\.\.\.$',
+    'if __name__ == .__main__.:',
+]
