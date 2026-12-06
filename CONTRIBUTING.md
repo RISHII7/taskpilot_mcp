@@ -151,6 +151,13 @@ We keep a hand-written [CHANGELOG.md](CHANGELOG.md) following
   `Deprecated`, `Removed`, `Fixed` or `Security`.
 - Write for **users**, not for developers: describe the effect, link the PR or issue, and
   call out anything breaking.
+- Style: one bullet per change, starting with a **bold topic** and a colon, then a short
+  sentence. Put detail in nested bullets (function names in backticks). Keep each line under
+  100 characters.
+- Link PRs and issues with reference links, `([#12])`, and add the definition
+  `[#12]: https://github.com/RISHII7/taskpilot_mcp/pull/12` in the link block at the very
+  bottom of the file (use `/issues/12` for issues).
+- Mark breaking changes with a leading **BREAKING:** and describe the migration.
 - Changes with no user-facing effect (CI-only, refactors, tests) take the **`skip-changelog`**
   label instead.
 - The release workflow publishes the matching changelog section as the release notes, so an
