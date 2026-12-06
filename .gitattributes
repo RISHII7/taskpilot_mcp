@@ -1,0 +1,23 @@
+# Normalise line endings: LF in the repository, on every platform.
+* text=auto eol=lf
+
+# Windows-only scripts keep CRLF.
+*.bat text eol=crlf
+*.cmd text eol=crlf
+
+# Binary files: never touch or diff as text.
+*.png  binary
+*.jpg  binary
+*.jpeg binary
+*.gif  binary
+*.ico  binary
+*.pdf  binary
+*.whl  binary
+
+# Lockfiles are generated: collapse them in diffs and exclude from language stats.
+uv.lock linguist-generated=true -diff
+
+# Keep the repository archive (git archive / GitHub "Download ZIP") lean.
+/.github        export-ignore
+/.gitattributes export-ignore
+/.editorconfig  export-ignore
