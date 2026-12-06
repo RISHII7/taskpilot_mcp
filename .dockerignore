@@ -1,0 +1,26 @@
+# Keep the build context small and never leak secrets into an image layer.
+.git
+.github
+.venv
+.env
+.env.*
+!.env.example
+
+__pycache__/
+*.py[cod]
+.mypy_cache/
+.ruff_cache/
+.pytest_cache/
+.coverage*
+htmlcov/
+coverage.xml
+dist/
+build/
+*.egg-info
+
+.idea/
+.vscode/
+tests/
+*.log
+Dockerfile
+.dockerignore
