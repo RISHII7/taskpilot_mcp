@@ -1,0 +1,50 @@
+# Path-based labels applied by .github/workflows/labeler.yml
+# https://github.com/actions/labeler
+
+"area: server":
+  - changed-files:
+      - any-glob-to-any-file: ["src/taskpilot_mcp/server*", "src/taskpilot_mcp/server/**"]
+
+"area: tools":
+  - changed-files:
+      - any-glob-to-any-file: ["src/taskpilot_mcp/tools/**", "src/taskpilot_mcp/resources/**", "src/taskpilot_mcp/prompts/**"]
+
+"area: agent":
+  - changed-files:
+      - any-glob-to-any-file: ["src/taskpilot_mcp/agent*", "src/taskpilot_mcp/agent/**"]
+
+"area: config":
+  - changed-files:
+      - any-glob-to-any-file: [".env.example", "src/taskpilot_mcp/config*", "src/taskpilot_mcp/settings*"]
+
+"area: packaging":
+  - changed-files:
+      - any-glob-to-any-file: ["pyproject.toml", "uv.lock", ".python-version", "MANIFEST.in"]
+
+"area: docker":
+  - changed-files:
+      - any-glob-to-any-file: ["Dockerfile", ".dockerignore", "docker-compose*.yml"]
+
+"area: ci":
+  - changed-files:
+      - any-glob-to-any-file: [".github/workflows/**", ".github/dependabot.yml", ".github/labeler.yml", ".github/labels.yml", ".github/scripts/**", ".pre-commit-config.yaml"]
+
+"area: docs":
+  - changed-files:
+      - any-glob-to-any-file: ["docs/**", "*.md", "!CHANGELOG.md"]
+
+"type: docs":
+  - changed-files:
+      - all-globs-to-all-files: ["{docs/**,*.md,LICENSE,NOTICE,CITATION.cff}"]
+
+"type: test":
+  - changed-files:
+      - any-glob-to-any-file: ["tests/**"]
+
+"type: security":
+  - changed-files:
+      - any-glob-to-any-file: ["SECURITY.md", ".github/workflows/codeql.yml", ".github/workflows/security.yml", ".github/workflows/scorecard.yml", ".github/workflows/dependency-review.yml"]
+
+"dependencies":
+  - changed-files:
+      - any-glob-to-any-file: ["uv.lock"]
