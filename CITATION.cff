@@ -1,0 +1,17 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it using the metadata from this file."
+title: "TaskPilot MCP"
+abstract: "A Model Context Protocol (MCP) server for AI-driven task management, built with FastMCP and LangChain."
+type: software
+authors:
+  - alias: "RISHII7"
+repository-code: "https://github.com/RISHII7/taskpilot_mcp"
+url: "https://github.com/RISHII7/taskpilot_mcp"
+license: Apache-2.0
+keywords:
+  - mcp
+  - model-context-protocol
+  - fastmcp
+  - langchain
+  - task-management
+  - ai-agents
