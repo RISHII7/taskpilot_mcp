@@ -13,11 +13,20 @@ the maintainer moves the entries into a dated version section. See
 
 ## [Unreleased]
 
-The repository foundation. No runtime features have shipped yet; the package is still the
-`uv init` scaffold with a placeholder entry point.
+The repository foundation and the first runtime building block (task storage). The MCP server
+itself and its tools have not shipped yet; the package entry point is still the `uv init`
+placeholder.
 
 ### Added
 
+- **Task storage** ([#17](https://github.com/RISHII7/taskpilot_mcp/issues/17)): a SQLite
+  persistence layer, `taskpilot_mcp.database`, built on the standard-library `sqlite3` (no new
+  dependency). Tasks (`task_id`, `title`, `description`, `priority`, `status`) are stored in
+  `data/tasks.db`. `init_db()` creates the directory and table and is safe to call repeatedly;
+  `save_task()` inserts a task (a duplicate id raises `sqlite3.IntegrityError`);
+  `update_task_status_in_db()` updates a status and returns the updated record, or an error
+  dictionary for an unknown id; `get_all_tasks()` returns every task. Covered by unit tests that
+  use a temporary database.
 - **Project scaffold**: `src`-layout Python package `taskpilot-mcp` (Python ≥ 3.12) managed with
   [uv](https://docs.astral.sh/uv/), a committed `uv.lock`, a `taskpilot-mcp` console script, and
   a `.env.example` template. Runtime dependencies: `fastmcp`, `langchain[mcp]`,
@@ -47,6 +56,12 @@ The repository foundation. No runtime features have shipped yet; the package is 
   [support guide](SUPPORT.md), [governance](GOVERNANCE.md), `CODEOWNERS`, issue forms
   (bug, feature, documentation), a pull-request template, and `CITATION.cff`.
 - **License**: [Apache License 2.0](LICENSE) with a [NOTICE](NOTICE) file.
+
+### Changed
+
+- `.gitignore` now excludes the local `data/` directory and SQLite files (`*.db`, `*.sqlite`,
+  `*.sqlite3`), so the runtime task database is never committed
+  ([#17](https://github.com/RISHII7/taskpilot_mcp/issues/17)).
 
 ### Security
 
