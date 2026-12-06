@@ -1,0 +1,39 @@
+name: Documentation issue
+description: Something in the docs is missing, unclear or wrong
+title: "docs: "
+labels: ["type: docs", "area: docs", "status: needs-triage"]
+body:
+  - type: input
+    id: location
+    attributes:
+      label: Where is the problem?
+      description: A link or file path (for example `README.md#installation`).
+    validations:
+      required: true
+  - type: dropdown
+    id: kind
+    attributes:
+      label: What kind of problem is it?
+      options:
+        - Missing information
+        - Incorrect or outdated
+        - Unclear or confusing
+        - Typo or formatting
+        - Broken link
+        - Needs an example
+    validations:
+      required: true
+  - type: textarea
+    id: details
+    attributes:
+      label: Details
+      description: What is wrong, and what should it say instead?
+    validations:
+      required: true
+  - type: checkboxes
+    id: contribute
+    attributes:
+      label: Contribution
+      options:
+        - label: I would be willing to open a pull request to fix this.
+          required: false
