@@ -1,0 +1,92 @@
+name: Bug report
+description: Something is broken or behaves differently from what the docs say
+title: "bug: "
+labels: ["type: bug", "status: needs-triage"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for taking the time to report a bug. Please search [existing issues](https://github.com/RISHII7/taskpilot_mcp/issues?q=is%3Aissue) first.
+
+        **Security vulnerability?** Do **not** file it here; follow [SECURITY.md](https://github.com/RISHII7/taskpilot_mcp/security/policy).
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened?
+      description: A clear description of the bug and what you expected instead.
+      placeholder: "When I call the ... tool with ..., I get ... but I expected ..."
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: Steps to reproduce
+      description: The smallest set of steps that reliably triggers the bug.
+      placeholder: |
+        1. Start the server with ...
+        2. From the MCP client, call ...
+        3. See error
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs and error output
+      description: Paste relevant output. It is rendered as code. **Redact API keys and personal data.**
+      render: shell
+  - type: input
+    id: version
+    attributes:
+      label: TaskPilot MCP version
+      description: "Output of `pip show taskpilot-mcp`, the image tag, or the commit SHA."
+      placeholder: "0.1.0"
+    validations:
+      required: true
+  - type: dropdown
+    id: install
+    attributes:
+      label: How are you running it?
+      options:
+        - PyPI package (pip / uv / pipx)
+        - Container image (GHCR)
+        - From source (git checkout)
+        - Other
+    validations:
+      required: true
+  - type: input
+    id: python
+    attributes:
+      label: Python version
+      placeholder: "3.12.4"
+  - type: dropdown
+    id: os
+    attributes:
+      label: Operating system
+      multiple: true
+      options:
+        - Linux
+        - macOS
+        - Windows
+        - Other
+  - type: input
+    id: client
+    attributes:
+      label: MCP client
+      description: The client or host application you connect from, and its version.
+      placeholder: "Claude Desktop 1.2.3, MCP Inspector, custom client, ..."
+  - type: textarea
+    id: extra
+    attributes:
+      label: Anything else?
+      description: Workarounds you found, related issues, configuration, screenshots.
+  - type: checkboxes
+    id: confirm
+    attributes:
+      label: Checklist
+      options:
+        - label: I searched existing issues and discussions.
+          required: true
+        - label: I reproduced this on the latest release or the `dev` branch.
+          required: false
+        - label: I removed secrets and personal data from everything I pasted.
+          required: true

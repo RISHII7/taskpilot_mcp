@@ -1,0 +1,11 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Ask a question or share an idea
+    url: https://github.com/RISHII7/taskpilot_mcp/discussions
+    about: Usage questions and open-ended ideas belong in Discussions, not Issues.
+  - name: Report a security vulnerability
+    url: https://github.com/RISHII7/taskpilot_mcp/security/advisories/new
+    about: Please report vulnerabilities privately. Never in a public issue. See SECURITY.md.
+  - name: Read the support guide
+    url: https://github.com/RISHII7/taskpilot_mcp/blob/main/SUPPORT.md
+    about: Where to get help, and what to include when you ask.

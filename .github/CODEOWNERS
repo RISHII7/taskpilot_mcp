@@ -1,0 +1,19 @@
+# Code owners are automatically requested for review on matching changes.
+# https://docs.github.com/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/about-code-owners
+# The last matching pattern takes precedence.
+
+# Default owner for everything
+*                       @RISHII7
+
+# Supply chain and release machinery: always needs a maintainer's eyes
+/.github/               @RISHII7
+/Dockerfile             @RISHII7
+/pyproject.toml         @RISHII7
+/uv.lock                @RISHII7
+
+# Legal and policy documents
+/LICENSE                @RISHII7
+/NOTICE                 @RISHII7
+/SECURITY.md            @RISHII7
+/GOVERNANCE.md          @RISHII7
+/CODE_OF_CONDUCT.md     @RISHII7
