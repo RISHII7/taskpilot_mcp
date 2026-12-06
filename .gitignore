@@ -9,3 +9,25 @@ wheels/
 # Virtual environments
 .venv
 .env
+# Tooling caches
+.mypy_cache/
+.ruff_cache/
+.pytest_cache/
+
+# Coverage
+.coverage
+.coverage.*
+htmlcov/
+coverage.xml
+
+# Editors / OS
+.idea/
+.vscode/
+*.swp
+.DS_Store
+Thumbs.db
+
+# Logs and local scratch
+*.log
+.env.*
+!.env.example
