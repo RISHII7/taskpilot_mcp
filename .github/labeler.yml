@@ -3,19 +3,19 @@
 
 "area: server":
   - changed-files:
-      - any-glob-to-any-file: ["src/taskpilot_mcp/server*", "src/taskpilot_mcp/server/**"]
+      - any-glob-to-any-file: ["src/taskpilot_mcp/server.py", ".mcp.json"]
 
 "area: tools":
   - changed-files:
-      - any-glob-to-any-file: ["src/taskpilot_mcp/tools/**", "src/taskpilot_mcp/resources/**", "src/taskpilot_mcp/prompts/**"]
+      - any-glob-to-any-file: ["src/taskpilot_mcp/server.py", "src/taskpilot_mcp/database.py", "src/taskpilot_mcp/client.py"]
 
 "area: agent":
   - changed-files:
-      - any-glob-to-any-file: ["src/taskpilot_mcp/agent*", "src/taskpilot_mcp/agent/**"]
+      - any-glob-to-any-file: ["src/taskpilot_mcp/langchain_client.py", "src/taskpilot_mcp/ui.py"]
 
 "area: config":
   - changed-files:
-      - any-glob-to-any-file: [".env.example", "src/taskpilot_mcp/config*", "src/taskpilot_mcp/settings*"]
+      - any-glob-to-any-file: [".env.example"]
 
 "area: packaging":
   - changed-files:
