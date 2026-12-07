@@ -4,8 +4,9 @@ Connects to the server over streamable HTTP and walks through every tool: list t
 the tasks, create a task, then update *that* task's status using the id the server returned.
 
 Start the server first (``uv run python src/taskpilot_mcp/server.py``), then run this file with
-``uv run python src/taskpilot_mcp/client.py``. If a tool reports ``Unknown tool``, the running
-server is older than the code on disk: restart it.
+``uv run python src/taskpilot_mcp/client.py``. It connects to ``http://127.0.0.1:8000/mcp``, or to
+``TASKPILOT_URL`` (or the host and port variables) when those are set. If a tool reports
+``Unknown tool``, the running server is older than the code on disk: restart it.
 """
 
 import asyncio
@@ -13,9 +14,11 @@ from typing import Any
 
 from fastmcp import Client
 
+from taskpilot_mcp import config
+
 # One client object, reused by every helper below. The connection is opened and closed by the
 # ``async with client`` block inside each helper, so nothing stays connected between calls.
-client = Client("http://127.0.0.1:8000/mcp")
+client = Client(config.resolve_url())
 
 
 async def get_tools_from_server() -> Any:

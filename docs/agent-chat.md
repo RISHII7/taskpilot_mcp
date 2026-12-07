@@ -167,7 +167,7 @@ The functions are importable and are what the tests use:
 | Name | Purpose |
 | --- | --- |
 | `build_model()` | Returns the configured `ChatNVIDIA`; raises `RuntimeError` without a key |
-| `mcp_adapter` | The shared `MCPAdapter("http://127.0.0.1:8000/mcp")`; tests replace it with an in-memory server |
+| `mcp_adapter` | The shared `MCPAdapter(config.resolve_url())`, by default `http://127.0.0.1:8000/mcp`; tests replace it with an in-memory server |
 | `run_turn(agent, text, config=None)` | Send one message and render the steps and the answer |
 | `fetch_tasks(tools)` | Call `list_tasks` directly; returns the tasks or `None` |
 | `handle_command(line, tools, banner)` | Run one slash command; returns `True` when the conversation should restart |

@@ -69,7 +69,7 @@ def test_server_main_block_serves_the_port_the_client_connects_to(
 
     runpy.run_path(server.__file__, run_name="__main__")
 
-    assert calls == [{"transport": "http", "port": 8000}]
+    assert calls == [{"transport": "http", "host": "127.0.0.1", "port": 8000}]
     assert urlparse(_client_url()).port == calls[0]["port"]
 
 

@@ -25,7 +25,7 @@ for what could come next. Nothing in the roadmap is a promise; it is where the g
 
 | Limitation | Effect |
 | --- | --- |
-| **Host, port and path are fixed**: `127.0.0.1`, `8000`, `/mcp` | Two servers cannot run side by side; a busy port needs a code change. Three places hold the URL (`server.py`, `client.py`, `langchain_client.py`) plus `.mcp.json` |
+| **The path is fixed at `/mcp`**; `.mcp.json` holds its own copy of the URL | Claude Code's config does not follow `TASKPILOT_PORT`; edit `.mcp.json` if you move the server |
 | **Model sampling and the system prompt are constants** | `temperature`, `top_p`, token limit and the prompt need a code edit |
 | **The server does not read `.env`** | Set its variables in the environment |
 | **The data directory is fixed at import time** | A change needs a restart |
@@ -94,8 +94,6 @@ decides ([GOVERNANCE.md](../GOVERNANCE.md)).
 
 ### Make it configurable
 
-- Environment variables for the server host and port, and for the URL clients use, so there is one
-  setting instead of three constants.
 - Settings for the model parameters and the system prompt.
 - Read `.env` in the server too.
 

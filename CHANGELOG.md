@@ -10,6 +10,14 @@ project adheres to [Semantic Versioning 2.0.0](https://semver.org/spec/v2.0.0.ht
 
 ## [Unreleased]
 
+### Added
+
+- **Configurable server address**: `TASKPILOT_HOST` and `TASKPILOT_PORT` set where the server
+  listens, and `TASKPILOT_URL` (or the same two variables) sets where the demo client and the
+  agent chat connect, through the new `taskpilot_mcp.config` module. Defaults are unchanged
+  (`http://127.0.0.1:8000/mcp`); `FASTMCP_HOST` still works as a fallback for the host. An invalid
+  port or URL stops the program with a message that names the variable. ([#47], [#48])
+
 ### Fixed
 
 - **Labeler path patterns** for `area: server`, `area: tools`, `area: agent` and `area: config` now
@@ -165,6 +173,8 @@ project adheres to [Semantic Versioning 2.0.0](https://semver.org/spec/v2.0.0.ht
 [Unreleased]: https://github.com/RISHII7/taskpilot_mcp/compare/v0.1.1...dev
 [0.1.1]: https://github.com/RISHII7/taskpilot_mcp/releases/tag/v0.1.1
 [0.1.0]: https://github.com/RISHII7/taskpilot_mcp/releases/tag/v0.1.0
+[#47]: https://github.com/RISHII7/taskpilot_mcp/issues/47
+[#48]: https://github.com/RISHII7/taskpilot_mcp/pull/48
 [#43]: https://github.com/RISHII7/taskpilot_mcp/issues/43
 [#44]: https://github.com/RISHII7/taskpilot_mcp/pull/44
 [#39]: https://github.com/RISHII7/taskpilot_mcp/issues/39

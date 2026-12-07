@@ -20,6 +20,9 @@ Configuration comes from the environment, or from a ``.env`` file in the project
   ``z-ai/glm-5.3-flash``. Defaults to :data:`DEFAULT_MODEL`. Models that the installed
   ``langchain-nvidia-ai-endpoints`` does not know yet print a harmless "type is unknown"
   warning when the agent starts.
+* ``TASKPILOT_URL`` (optional): the MCP server's URL; defaults to ``http://127.0.0.1:8000/mcp``,
+  or to the address built from ``TASKPILOT_HOST`` and ``TASKPILOT_PORT``. See
+  :mod:`taskpilot_mcp.config`.
 
 The free tier allows roughly 40 requests per minute, and every tool call is a separate request.
 """
@@ -41,7 +44,7 @@ from langchain_core.tools import BaseTool
 from langchain_nvidia_ai_endpoints import ChatNVIDIA
 from langgraph.checkpoint.memory import InMemorySaver
 
-from taskpilot_mcp import database, ui
+from taskpilot_mcp import config, database, ui
 
 # Read NVIDIA_API_KEY (and NVIDIA_MODEL) from .env into the environment, if the file exists.
 load_dotenv()
@@ -63,7 +66,7 @@ HISTORY_FILE_NAME = "chat_history"
 
 # One adapter shared by both flows. The connection is opened and closed by the
 # ``async with mcp_adapter`` blocks below; the tests replace this with an in-memory server.
-mcp_adapter = MCPAdapter("http://127.0.0.1:8000/mcp")
+mcp_adapter = MCPAdapter(config.resolve_url())
 
 
 def build_model() -> ChatNVIDIA:
