@@ -68,7 +68,6 @@ for what could come next. Nothing in the roadmap is a promise; it is where the g
 | --- | --- |
 | **The real model and a real terminal are not in the automated tests** | Checked by hand ([Testing](testing.md#what-the-tests-do-not-cover)) |
 | **The server-in-a-container recipe is not exercised by CI** | CI builds the image and runs its default command only |
-| **Path labels for the agent are stale.** The labeler's `area: agent` and `area: tools` patterns look for `agent*` and `tools/**`, but the code is in `langchain_client.py` and `server.py` | Add those labels by hand, or update `.github/labeler.yml` |
 | **Diagrams are images** | Editing one means redrawing it ([diagram sources](diagrams/README.md)) |
 | **A macOS CI job can queue for a long time** | Cancel and re-run it ([CI/CD](ci-cd.md#when-ci-misbehaves)) |
 
@@ -118,7 +117,6 @@ decides ([GOVERNANCE.md](../GOVERNANCE.md)).
 ### Make it easier to maintain
 
 - Tests that run the server in a container.
-- Update `.github/labeler.yml` to the current module names.
 - A documentation site built from `docs/` with live Mermaid, if the hosting supports it.
 
 ## How a roadmap item becomes real
