@@ -9,16 +9,36 @@ Publishes three task tools over MCP, backed by the SQLite layer in :mod:`taskpil
 Run it with ``uv run python src/taskpilot_mcp/server.py``; it serves streamable HTTP at
 ``http://127.0.0.1:8000/mcp``. The tool list is read once at start-up, so restart the server
 after adding or renaming a tool.
+
+On start-up the server creates the ``data/`` directory and the ``tasks`` table if they are
+missing, so a fresh checkout works without any manual set-up.
 """
 
-from typing import Literal
+from collections.abc import AsyncIterator
+from contextlib import asynccontextmanager
+from typing import Any, Literal
 from uuid import uuid4
 
 from fastmcp import FastMCP
 
-from taskpilot_mcp.database import get_all_tasks, save_task, update_task_status_in_db
+from taskpilot_mcp.database import get_all_tasks, init_db, save_task, update_task_status_in_db
 
-mcp = FastMCP("MCP SERVER ACL")
+
+@asynccontextmanager
+async def lifespan(_server: FastMCP[Any]) -> AsyncIterator[None]:
+    """Prepare the storage before the server accepts its first request.
+
+    FastMCP runs this once when the server starts. ``init_db()`` is idempotent
+    (``CREATE TABLE IF NOT EXISTS``), so it is also safe when the database already holds tasks:
+    nothing is changed or deleted.
+    """
+    init_db()
+    yield
+
+
+# Passing the lifespan here (rather than calling init_db() under ``__main__``) covers every way
+# of starting the server, including ``fastmcp run``.
+mcp = FastMCP("MCP SERVER ACL", lifespan=lifespan)
 
 
 @mcp.tool(name="create_task", description="this tool is created to create new tasks")
