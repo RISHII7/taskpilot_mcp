@@ -10,6 +10,15 @@ project adheres to [Semantic Versioning 2.0.0](https://semver.org/spec/v2.0.0.ht
 
 ## [Unreleased]
 
+### Added
+
+- **Complete documentation**: a rewritten `README.md` and a `docs/` set covering getting started,
+  configuration, architecture, the MCP server, the database, the agent chat, the terminal UI,
+  Docker, development, testing, CI/CD, releasing, security, troubleshooting, limitations and a
+  glossary. ([#34], [#35])
+- **Diagrams as images**: 29 diagrams kept as Mermaid sources in `docs/diagrams/` and rendered to
+  PNG in `docs/images/`, so they display in any Markdown viewer. ([#34], [#35])
+
 ## [0.1.0] - 2026-12-07
 
 > **First release.** Repository foundation, task storage, a working MCP server with a demo
@@ -135,6 +144,8 @@ project adheres to [Semantic Versioning 2.0.0](https://semver.org/spec/v2.0.0.ht
 
 [Unreleased]: https://github.com/RISHII7/taskpilot_mcp/compare/v0.1.0...dev
 [0.1.0]: https://github.com/RISHII7/taskpilot_mcp/releases/tag/v0.1.0
+[#34]: https://github.com/RISHII7/taskpilot_mcp/issues/34
+[#35]: https://github.com/RISHII7/taskpilot_mcp/pull/35
 [#32]: https://github.com/RISHII7/taskpilot_mcp/issues/32
 [#33]: https://github.com/RISHII7/taskpilot_mcp/pull/33
 [#1]: https://github.com/RISHII7/taskpilot_mcp/pull/1

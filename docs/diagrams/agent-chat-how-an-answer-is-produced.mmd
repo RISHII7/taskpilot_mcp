@@ -1,0 +1,11 @@
+flowchart TD
+    A["You type a question"] --> B["run_turn sends it to the agent with this conversation's thread id"]
+    B --> C["Agent asks the model: conversation plus tool schemas"]
+    C --> D{"Model wants a tool?"}
+    D -->|yes| E["Show the tool-call line"]
+    E --> F["Agent calls the MCP tool"]
+    F --> G["Result goes back to the model"]
+    G --> C
+    D -->|no| H["That reply is the answer"]
+    H --> I["Show the latest task table, if list_tasks ran"]
+    I --> J["Show the answer as Markdown"]

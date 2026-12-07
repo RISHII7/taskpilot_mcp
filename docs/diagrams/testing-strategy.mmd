@@ -1,0 +1,14 @@
+flowchart TB
+    subgraph real["Real in the tests"]
+        a["Agent loop (LangChain)"]
+        b["MCP tools and schemas (FastMCP)"]
+        c["SQLite storage"]
+        d["Terminal rendering (rich)"]
+    end
+    subgraph fake["Replaced in the tests"]
+        e["The language model: a scripted stand-in"]
+        f["prompt_toolkit session: a recording stand-in"]
+        g["The network: in-memory MCP transport"]
+        h["Your database: a temporary one"]
+    end
+    real --- fake

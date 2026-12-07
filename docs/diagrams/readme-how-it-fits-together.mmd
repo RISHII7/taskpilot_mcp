@@ -1,0 +1,19 @@
+flowchart LR
+    user([You])
+    subgraph chat["Agent chat"]
+        ui["Terminal UI (rich, prompt_toolkit)"]
+        agent["LangChain agent (memory, tool loop)"]
+    end
+    llm[("NVIDIA-hosted model")]
+    subgraph srv["MCP server"]
+        tools["create_task, list_tasks, update_task_status"]
+    end
+    db[("SQLite tasks.db")]
+    other["Other MCP clients: Claude Code, IDEs, scripts"]
+
+    user <--> ui
+    ui <--> agent
+    agent <-->|"chat and tool calls over HTTPS"| llm
+    agent <-->|"MCP over HTTP at 127.0.0.1:8000/mcp"| tools
+    tools <--> db
+    other <-->|MCP| tools

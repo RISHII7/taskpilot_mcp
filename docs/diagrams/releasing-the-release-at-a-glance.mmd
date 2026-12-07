@@ -1,0 +1,15 @@
+sequenceDiagram
+    actor M as Maintainer
+    participant GH as GitHub
+    participant WF as Release workflow
+    M->>GH: 1. PR into dev (version + changelog section)
+    GH-->>M: 2. checks green, merge commit
+    M->>GH: 3. release PR, dev to main
+    GH-->>M: 4. checks green, merge commit
+    M->>GH: 5. push tag vX.Y.Z on the merge commit
+    GH->>WF: 6. tag starts the workflow
+    WF->>WF: 7. verify tag, version, changelog, branch
+    WF->>WF: 8. build wheel, sdist, SBOM
+    WF->>GH: 9. create the GitHub Release
+    WF->>GH: 10. push the image to GHCR
+    WF-->>M: 11. all jobs green

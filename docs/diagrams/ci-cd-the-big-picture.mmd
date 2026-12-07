@@ -1,0 +1,12 @@
+flowchart LR
+    dev["Local: pre-commit hooks"] --> pr["Pull request into dev"]
+    pr --> ci["CI: lint, tests, build, docker"]
+    pr --> sec["Security: CodeQL, dependency review, pip-audit, zizmor"]
+    pr --> hyg["Hygiene: title check, changelog check, labels"]
+    ci --> gate{"CI success and all required checks green?"}
+    sec --> gate
+    hyg --> gate
+    gate -->|yes| merge["Merge commit into dev"]
+    merge --> rel["Release PR dev to main"]
+    rel --> tag["Tag vX.Y.Z on main"]
+    tag --> pub["Release workflow: GitHub Release, GHCR image"]

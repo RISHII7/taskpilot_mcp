@@ -1,0 +1,10 @@
+flowchart TB
+    L1["Presentation: ui.py"]
+    L2["Orchestration: langchain_client.py"]
+    L3["Protocol boundary: MCP over HTTP"]
+    L4["Service: server.py (tools and validation)"]
+    L5["Persistence: database.py (SQLite)"]
+    L1 --> L2
+    L2 --> L3
+    L3 --> L4
+    L4 --> L5

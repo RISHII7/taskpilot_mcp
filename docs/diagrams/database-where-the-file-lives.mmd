@@ -1,0 +1,9 @@
+flowchart TD
+    start["Module imported"] --> env{"TASKPILOT_DATA_DIR set and not blank?"}
+    env -->|yes| a["Use it: ~ expanded, relative path made absolute"]
+    env -->|no| pj{"pyproject.toml next to src/, meaning a source checkout?"}
+    pj -->|yes| b["project root / data"]
+    pj -->|no| c["current directory / data"]
+    a --> file["tasks.db inside that folder"]
+    b --> file
+    c --> file

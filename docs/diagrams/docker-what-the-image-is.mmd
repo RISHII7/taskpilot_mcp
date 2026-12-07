@@ -1,0 +1,13 @@
+flowchart LR
+    subgraph b["Stage 1: builder"]
+        b1["python:3.12-slim-bookworm"] --> b2["uv sync --locked dependencies only"]
+        b2 --> b3["copy src, uv sync --locked --no-editable"]
+        b3 --> venv[("/app/.venv")]
+    end
+    subgraph r["Stage 2: runtime"]
+        r1["python:3.12-slim-bookworm"] --> r2["user app uid 10001"]
+        r2 --> r3["copy /app/.venv"]
+        r3 --> r4["/data volume owned by app"]
+        r4 --> r5["ENTRYPOINT taskpilot-mcp"]
+    end
+    venv --> r3

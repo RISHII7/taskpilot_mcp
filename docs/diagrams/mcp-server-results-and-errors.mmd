@@ -1,0 +1,10 @@
+flowchart TD
+    call["Client calls a tool"] --> valid{"Arguments valid against the schema?"}
+    valid -->|no| rej["Rejected by MCP: validation error, function never runs"]
+    valid -->|yes| run["Function runs"]
+    run --> kind{"Which tool?"}
+    kind -->|create_task| ok1["Task stored and returned"]
+    kind -->|list_tasks| ok2["All tasks returned"]
+    kind -->|update_task_status| found{"Id exists?"}
+    found -->|yes| ok3["Updated task returned"]
+    found -->|no| err["Returns an error object, no exception"]

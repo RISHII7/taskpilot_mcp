@@ -1,0 +1,5 @@
+flowchart LR
+    A["python server.py"] --> B["Module loads: tools registered"]
+    B --> C["lifespan: init_db()"]
+    C --> D["Serving on 127.0.0.1:8000/mcp"]
+    D --> E["Ctrl+C: stop"]
