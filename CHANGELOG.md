@@ -12,9 +12,11 @@ project adheres to [Semantic Versioning 2.0.0](https://semver.org/spec/v2.0.0.ht
 
 ### Changed
 
-- **macOS is tested on Python 3.13 only** (five test jobs instead of six). The macOS runner pool
-  is often backed up and the required `CI success` check waits for every job; Python 3.12 is
-  still tested on Linux and Windows. ([#56], [#57])
+- **macOS testing is advisory.** The macOS test is now its own job, `Test (py3.13, macos-latest,
+  advisory)`, on Python 3.13 only, and it is not part of `CI success`, so it never blocks a merge.
+  The macOS runner pool is often backed up and every pull request was waiting on it. It still runs
+  on every pull request and push. The required test matrix is Python 3.12 and 3.13 on Linux and
+  Windows. ([#56], [#57])
 
 ## [0.2.0] - 2026-12-07
 

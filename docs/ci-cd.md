@@ -48,10 +48,11 @@ publishing.
 | Job | What it does |
 | --- | --- |
 | **Lint & type-check** | `uv sync --all-groups`, then `ruff check`, `ruff format --check`, `mypy` (strict) |
-| **Test** (matrix of 5: Python 3.12 and 3.13 on Linux and Windows, 3.13 on macOS) | `uv sync --all-groups`, then `pytest --cov` with the 80% coverage floor. The Ubuntu / 3.13 leg also writes a coverage summary to the run page and uploads `coverage.xml` |
+| **Test** (matrix of 4: Python 3.12 and 3.13 on Linux and Windows) | `uv sync --all-groups`, then `pytest --cov` with the 80% coverage floor. The Ubuntu / 3.13 leg also writes a coverage summary to the run page and uploads `coverage.xml` |
+| **Test (py3.13, macos-latest, advisory)** | The same tests on macOS. **Advisory:** it is not part of `CI success`, so it never blocks a merge. It runs on every pull request and push, and a red result is a signal to look, not a gate |
 | **Build & verify package** | `uv build`, `twine check --strict`, installs the wheel into a **clean** environment, starts the real server from it and reads it back with `taskpilot-mcp tasks`, uploads the distributions |
 | **Docker build & smoke test** | Builds the image (not pushed), starts the server in it and reads the tasks back, asserts it does not run as root ([Docker](docker.md#what-ci-checks)) |
-| **CI success** | Passes only if all four of the above succeeded (none failed, cancelled or skipped) |
+| **CI success** | Passes only if the four required jobs above (lint, the test matrix, package, Docker) succeeded (none failed, cancelled or skipped). The advisory macOS job is not counted |
 
 Why a separate **`CI success`** job: branch protection requires **this one check** instead of
 listing every matrix leg. The matrix can then change (a new Python, another OS) without touching
@@ -170,7 +171,7 @@ To test on another Python: `uv run --python 3.13 pytest`.
 
 | Symptom | Cause and fix |
 | --- | --- |
-| A macOS test job sits **Queued** for a long time | GitHub-hosted macOS runners can be scarce (which is why macOS runs one Python version only). Cancel and re-queue it: `gh run cancel <run-id>`, wait until it shows completed, then `gh run rerun <run-id> --failed`. Nothing in your change is wrong |
+| The advisory macOS job sits **Queued** for a long time | GitHub-hosted macOS runners can be scarce. Nothing is wrong and nothing waits for it: the required checks can pass and the PR can merge without it. To get its result anyway, cancel and re-queue it: `gh run cancel <run-id>`, wait until it shows completed, then `gh run rerun <run-id> --failed` |
 | Every test job fails with assertions about plain text | Output changed under `FORCE_COLOR`. Tests must not depend on colour; use the `plain_console` fixture ([Testing](testing.md#fixtures)) |
 | `uv sync --locked` fails | `uv.lock` does not match `pyproject.toml`. Run `uv lock` and commit the lockfile |
 | **CHANGELOG updated** fails | Add an entry under `[Unreleased]`, or use the `skip-changelog` label if it truly has no user-facing effect |
