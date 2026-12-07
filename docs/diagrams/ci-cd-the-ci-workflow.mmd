@@ -1,8 +1,9 @@
 flowchart TB
     lint["Lint and type-check"]
-    test["Test: Python 3.12 and 3.13 on Linux, macOS, Windows (6 jobs)"]
+    test["Test: Python 3.12 and 3.13 on Linux and Windows (4 jobs)"]
     build["Build and verify package"]
     docker["Docker build and smoke test"]
+    mac["macOS test: advisory, not required"]
     ok["CI success"]
     lint --> ok
     test --> ok

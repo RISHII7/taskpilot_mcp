@@ -66,7 +66,7 @@ for what could come next. Nothing in the roadmap is a promise; it is where the g
 | **The real model and a real terminal are not in the automated tests** | Checked by hand ([Testing](testing.md#what-the-tests-do-not-cover)) |
 | **The container is only smoke-tested** | CI starts the server in the image and reads the tasks back; the chat in a container and data surviving a restart are not tested |
 | **Diagrams are images** | Editing one means redrawing it ([diagram sources](diagrams/README.md)) |
-| **A macOS CI job can queue for a long time** | Cancel and re-run it ([CI/CD](ci-cd.md#when-ci-misbehaves)) |
+| **macOS is tested, but only advisory** | The macOS job can queue for a long time and never blocks a merge, so a macOS-only break could be seen after the merge ([CI/CD](ci-cd.md#when-ci-misbehaves)) |
 
 ## Why these are acceptable for 0.2.0
 
