@@ -10,9 +10,11 @@ project adheres to [Semantic Versioning 2.0.0](https://semver.org/spec/v2.0.0.ht
 
 ## [Unreleased]
 
-> **Status:** repository foundation, task storage, a working MCP server with a demo client, and
-> a LangChain agent that drives the tools with a free NVIDIA model. The package entry point is
-> still a placeholder.
+## [0.1.0] - 2026-12-07
+
+> **First release.** Repository foundation, task storage, a working MCP server with a demo
+> client, and a LangChain agent chat with a terminal UI that drives the tools with a free NVIDIA
+> model. The `taskpilot-mcp` console script is still a placeholder.
 
 ### Added
 
@@ -131,7 +133,10 @@ project adheres to [Semantic Versioning 2.0.0](https://semver.org/spec/v2.0.0.ht
 - All third-party GitHub Actions are pinned to full commit SHAs, and every workflow declares
   least-privilege `permissions`. ([#3])
 
-[Unreleased]: https://github.com/RISHII7/taskpilot_mcp/commits/dev
+[Unreleased]: https://github.com/RISHII7/taskpilot_mcp/compare/v0.1.0...dev
+[0.1.0]: https://github.com/RISHII7/taskpilot_mcp/releases/tag/v0.1.0
+[#32]: https://github.com/RISHII7/taskpilot_mcp/issues/32
+[#33]: https://github.com/RISHII7/taskpilot_mcp/pull/33
 [#1]: https://github.com/RISHII7/taskpilot_mcp/pull/1
 [#2]: https://github.com/RISHII7/taskpilot_mcp/pull/2
 [#3]: https://github.com/RISHII7/taskpilot_mcp/pull/3
