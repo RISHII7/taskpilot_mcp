@@ -10,11 +10,25 @@ project adheres to [Semantic Versioning 2.0.0](https://semver.org/spec/v2.0.0.ht
 
 ## [Unreleased]
 
-> **Status:** repository foundation plus the first runtime building block (task storage). The
-> MCP server and its tools have not shipped yet; the package entry point is still a placeholder.
+> **Status:** repository foundation, task storage, and a working MCP server with a demo client.
+> The AI agent layer has not shipped yet; the package entry point is still a placeholder.
 
 ### Added
 
+- **MCP server**: `taskpilot_mcp.server`, a FastMCP server (`MCP SERVER ACL`) served over
+  streamable HTTP at `http://127.0.0.1:8000/mcp`, exposing the storage layer as three tools.
+  ([#19], [#20])
+  - `create_task(title, priority="medium", description="")`: stores a task with a generated
+    UUID and the status `todo`, and returns it.
+  - `list_tasks()`: returns every stored task.
+  - `update_task_status(task_id, status)`: `status` is limited to `todo`, `in_progress` or
+    `done`; returns the updated task, or an error dictionary for an unknown id.
+- **Demo client**: `taskpilot_mcp.client`, which lists the tools, creates a task, then updates
+  *that* task using the id the server returned. An error reply to the update raises
+  `RuntimeError` instead of being ignored. ([#19], [#20])
+- **Server and client tests**: 45 and 29 tests that drive the real tools through FastMCP's
+  in-memory transport on a temporary database; shared fixtures in `tests/conftest.py`. The
+  database tests grew from 11 to 30. Total coverage stays at 100%. ([#19], [#20])
 - **Task storage**: SQLite persistence layer, `taskpilot_mcp.database`, on the standard-library
   `sqlite3` (no new dependency). Tasks live in `data/tasks.db`. ([#17], [#18])
   - `init_db()`: creates `data/` and the `tasks` table; safe to call repeatedly.
@@ -56,6 +70,9 @@ project adheres to [Semantic Versioning 2.0.0](https://semver.org/spec/v2.0.0.ht
 
 ### Changed
 
+- `taskpilot_mcp.database`: functions reordered (`get_all_tasks()` before
+  `update_task_status_in_db()`), the manual smoke run now checks an existing and an unknown
+  id, and every function is documented. Behaviour is unchanged. ([#19], [#20])
 - `.gitignore` now excludes the local `data/` directory and SQLite files (`*.db`, `*.sqlite`,
   `*.sqlite3`), so the runtime task database is never committed. ([#17], [#18])
 
@@ -74,3 +91,5 @@ project adheres to [Semantic Versioning 2.0.0](https://semver.org/spec/v2.0.0.ht
 [#5]: https://github.com/RISHII7/taskpilot_mcp/pull/5
 [#17]: https://github.com/RISHII7/taskpilot_mcp/issues/17
 [#18]: https://github.com/RISHII7/taskpilot_mcp/pull/18
+[#19]: https://github.com/RISHII7/taskpilot_mcp/issues/19
+[#20]: https://github.com/RISHII7/taskpilot_mcp/pull/20
