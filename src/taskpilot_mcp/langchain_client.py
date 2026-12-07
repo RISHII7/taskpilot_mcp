@@ -8,6 +8,10 @@ Run it with the server already started (``uv run python src/taskpilot_mcp/server
 
     uv run python src/taskpilot_mcp/langchain_client.py
 
+In the chat, type a question in plain language, or a slash command: ``/tasks`` (show the tasks,
+no model call), ``/clear`` (new conversation), ``/help`` and ``/quit``. The look and the input
+line live in :mod:`taskpilot_mcp.ui`.
+
 Configuration comes from the environment, or from a ``.env`` file in the project root:
 
 * ``NVIDIA_API_KEY`` (required): a free key from https://build.nvidia.com (it starts with
@@ -24,15 +28,20 @@ import asyncio
 import io
 import os
 import sys
+from collections.abc import Sequence
+from typing import Any
 from uuid import uuid4
 
 from dotenv import load_dotenv
 from langchain.agents import create_agent
 from langchain.mcp import MCPAdapter
-from langchain.messages import HumanMessage
+from langchain.messages import AIMessage, HumanMessage, ToolMessage
 from langchain_core.runnables import RunnableConfig
+from langchain_core.tools import BaseTool
 from langchain_nvidia_ai_endpoints import ChatNVIDIA
 from langgraph.checkpoint.memory import InMemorySaver
+
+from taskpilot_mcp import database, ui
 
 # Read NVIDIA_API_KEY (and NVIDIA_MODEL) from .env into the environment, if the file exists.
 load_dotenv()
@@ -40,6 +49,17 @@ load_dotenv()
 #: NVIDIA's flagship model: 1M-token context, with tool calling documented for agents.
 DEFAULT_MODEL = "nvidia/nemotron-3-ultra-550b-a55b"
 SYSTEM_PROMPT = "you are a helpful task management assistant"
+
+#: The question the one-shot demo (:func:`main`) asks.
+DEMO_REQUEST = (
+    "Find the task titled 'Prepare MCP Demo Slides' in my database "
+    "and change its status to 'in_progress'. "
+    "Then retrieve the tasks again to verify the change. "
+    "Do not create any new tasks."
+)
+
+#: File, inside the data directory, where the chat keeps the lines you typed.
+HISTORY_FILE_NAME = "chat_history"
 
 # One adapter shared by both flows. The connection is opened and closed by the
 # ``async with mcp_adapter`` blocks below; the tests replace this with an in-memory server.
@@ -79,7 +99,7 @@ def build_model() -> ChatNVIDIA:
 
 
 def make_output_safe() -> None:
-    """Make ``print`` unable to crash on a character the console cannot encode.
+    """Make printing unable to crash on a character the console cannot encode.
 
     The model likes to answer with symbols such as a check mark. A Windows console or a pipe
     that uses cp1252 raises ``UnicodeEncodeError`` on those, which would end the run after the
@@ -89,11 +109,108 @@ def make_output_safe() -> None:
         sys.stdout.reconfigure(errors="replace")
 
 
+def _model_name(model: object) -> str:
+    return str(getattr(model, "model", type(model).__name__))
+
+
+def _new_thread() -> RunnableConfig:
+    """A fresh conversation: the checkpointer keys the agent's memory by ``thread_id``."""
+    return {"configurable": {"thread_id": str(uuid4())}}
+
+
+async def run_turn(agent: Any, text: str, config: RunnableConfig | None = None) -> None:
+    """Send one message to the agent and show what happens, as it happens.
+
+    The agent's steps are streamed: each tool call is printed the moment the model decides on
+    it (the spinner names the tool that is running), a task table follows if ``list_tasks`` ran,
+    and the final answer is shown last as Markdown.
+
+    Args:
+        agent: The compiled agent from ``create_agent``.
+        text: The user's message.
+        config: Carries the ``thread_id`` that selects the conversation (``None`` for one-shot).
+    """
+    tasks: list[dict[str, Any]] | None = None
+    final = ""
+
+    with ui.thinking() as spinner:
+        async for chunk in agent.astream(
+            {"messages": [HumanMessage(content=text)]}, config=config, stream_mode="updates"
+        ):
+            for update in chunk.values():
+                # Some graph nodes report no update at all (None); skip those.
+                for message in (update or {}).get("messages", []):
+                    if isinstance(message, AIMessage):
+                        for call in message.tool_calls:
+                            ui.tool_call_line(call["name"], call["args"])
+                            spinner.update(f"Running {call['name']}...")
+                        if not message.tool_calls:
+                            final = message.text
+                    elif isinstance(message, ToolMessage):
+                        if message.name == "list_tasks":
+                            listed = ui.tasks_from_tool_content(message.content)
+                            if listed is not None:  # an empty list is a real answer too
+                                tasks = listed
+                        spinner.update("Thinking...")
+
+    if tasks is not None:
+        ui.show_tasks(tasks)
+    ui.answer(final or "The model returned no answer.")
+
+
+async def fetch_tasks(tools: Sequence[BaseTool]) -> list[dict[str, Any]] | None:
+    """Call the ``list_tasks`` tool directly, without involving the model.
+
+    Returns:
+        The tasks, or ``None`` if the server has no such tool or returned something else.
+    """
+    tool = next((t for t in tools if t.name == "list_tasks"), None)
+    if tool is None:
+        return None
+    reply = await tool.ainvoke(
+        {"type": "tool_call", "name": "list_tasks", "args": {}, "id": "slash-tasks"}
+    )
+    return ui.tasks_from_tool_content(reply.content)
+
+
+async def handle_command(line: str, tools: Sequence[BaseTool], banner: Any) -> bool:
+    """Run one slash command.
+
+    Args:
+        line: The normalised line, starting with ``/``.
+        tools: The MCP tools, used by ``/tasks``.
+        banner: Callable that reprints the welcome banner (used after ``/clear``).
+
+    Returns:
+        ``True`` if the conversation should start over (``/clear``), otherwise ``False``.
+    """
+    command = line.split(maxsplit=1)[0]
+    if command == "/help":
+        ui.help_panel()
+    elif command == "/tasks":
+        tasks = await fetch_tasks(tools)
+        if tasks is None:
+            ui.error(
+                "Could not read the task list: the server's list_tasks tool is missing or "
+                "returned something unexpected."
+            )
+        else:
+            ui.show_tasks(tasks)
+    elif command == "/clear":
+        ui.console.clear()
+        banner()
+        ui.notice("Started a new conversation.")
+        return True
+    else:
+        ui.unknown_command(line)
+    return False
+
+
 async def main() -> None:
     """One-shot demo: ask the agent to move one task to ``in_progress`` and verify it.
 
-    Prints the available tools, every tool call the agent made (name and arguments) and the
-    agent's final answer.
+    Shows the welcome banner and the available tools, then the question, every tool call the
+    agent makes, the task table and the agent's final answer.
     """
     # Build the model first so a missing key fails before any connection is opened.
     model = build_model()
@@ -101,43 +218,34 @@ async def main() -> None:
     async with mcp_adapter:
         tools = await mcp_adapter.list_tools()
 
-        for tool in tools:
-            print(f"tool's name: {tool.name} tool's description: {tool.description}")  # noqa: T201
+        ui.banner(_model_name(model), [tool.name for tool in tools])
+        ui.tools_table([(tool.name, tool.description or "") for tool in tools])
 
         agent = create_agent(model=model, tools=tools, system_prompt=SYSTEM_PROMPT)
 
-        result = await agent.ainvoke(
-            {
-                "messages": [
-                    HumanMessage(
-                        content="Find the task titled 'Prepare MCP Demo Slides' in my database "
-                        "and change its status to 'in_progress'. "
-                        "Then retrieve the tasks again to verify the change. "
-                        "Do not create any new tasks."
-                    )
-                ]
-            }
-        )
-
-        # Tool inspection: show which tools the model chose, and with what arguments.
-        for message in result["messages"]:
-            for tool_call in getattr(message, "tool_calls", []):
-                print("Tool called:", tool_call["name"])  # noqa: T201
-                print("Arguments:", tool_call["args"])  # noqa: T201
-
-        print(result["messages"][-1].content)  # noqa: T201
+        ui.user_line(DEMO_REQUEST)
+        await run_turn(agent, DEMO_REQUEST)
 
 
 async def main2() -> None:
-    """Interactive chat with the agent; type ``q`` to quit.
+    """Interactive chat with the agent.
 
-    An in-memory checkpointer keyed by a fresh ``thread_id`` gives the agent the whole
-    conversation on every turn, so follow-up questions work. The memory is lost on exit.
+    An in-memory checkpointer keyed by a ``thread_id`` gives the agent the whole conversation on
+    every turn, so follow-up questions work; ``/clear`` starts a new thread. A failing turn (a
+    rate limit, a network error) is shown and the chat carries on. Typing ``q``, ``/quit``,
+    Ctrl+D or Ctrl+C ends it. The memory is lost on exit; the lines you typed are kept in
+    :data:`HISTORY_FILE_NAME` for the arrow keys.
     """
     model = build_model()
 
     async with mcp_adapter:
         tools = await mcp_adapter.list_tools()
+        name = _model_name(model)
+
+        def show_banner() -> None:
+            ui.banner(name, [tool.name for tool in tools])
+
+        show_banner()
 
         agent = create_agent(
             model=model,
@@ -146,22 +254,36 @@ async def main2() -> None:
             checkpointer=InMemorySaver(),
         )
 
-        config: RunnableConfig = {"configurable": {"thread_id": str(uuid4())}}
-        human_question = "can you please help me"
+        config = _new_thread()
+        history_file = database.data_dir / HISTORY_FILE_NAME
+        toolbar = f" {name}  |  /help for commands  |  Ctrl+D to quit "
 
-        while human_question != "q":
-            result = await agent.ainvoke(
-                {"messages": [HumanMessage(content=human_question)]}, config=config
-            )
+        while True:
+            try:
+                line = ui.normalise(await ui.read_line(history_file=history_file, toolbar=toolbar))
+            except (EOFError, KeyboardInterrupt):
+                break
 
-            print(result["messages"][-1].text)  # noqa: T201
+            if not line:
+                continue
+            if ui.is_quit(line):
+                break
 
-            # input() blocks, so run it in a worker thread to keep the event loop free.
-            human_question = await asyncio.to_thread(
-                input, "please ask your question or type q to exit:\n"
-            )
+            try:
+                if ui.is_command(line):
+                    if await handle_command(line, tools, show_banner):
+                        config = _new_thread()
+                else:
+                    await run_turn(agent, line, config)
+            except Exception as error:  # one failed turn must not end the chat
+                ui.error(str(error))
+
+        ui.goodbye()
 
 
 if __name__ == "__main__":
     make_output_safe()
-    asyncio.run(main2())
+    try:
+        asyncio.run(main2())
+    except KeyboardInterrupt:
+        ui.goodbye()
