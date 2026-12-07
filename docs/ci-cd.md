@@ -48,7 +48,7 @@ publishing.
 | Job | What it does |
 | --- | --- |
 | **Lint & type-check** | `uv sync --all-groups`, then `ruff check`, `ruff format --check`, `mypy` (strict) |
-| **Test** (matrix of 6) | `uv sync --all-groups`, then `pytest --cov` with the 80% coverage floor. The Ubuntu / 3.13 leg also writes a coverage summary to the run page and uploads `coverage.xml` |
+| **Test** (matrix of 5: Python 3.12 and 3.13 on Linux and Windows, 3.13 on macOS) | `uv sync --all-groups`, then `pytest --cov` with the 80% coverage floor. The Ubuntu / 3.13 leg also writes a coverage summary to the run page and uploads `coverage.xml` |
 | **Build & verify package** | `uv build`, `twine check --strict`, installs the wheel into a **clean** environment, starts the real server from it and reads it back with `taskpilot-mcp tasks`, uploads the distributions |
 | **Docker build & smoke test** | Builds the image (not pushed), starts the server in it and reads the tasks back, asserts it does not run as root ([Docker](docker.md#what-ci-checks)) |
 | **CI success** | Passes only if all four of the above succeeded (none failed, cancelled or skipped) |
@@ -170,7 +170,7 @@ To test on another Python: `uv run --python 3.13 pytest`.
 
 | Symptom | Cause and fix |
 | --- | --- |
-| A macOS test job sits **Queued** for a long time | GitHub-hosted macOS runners can be scarce. Cancel and re-queue it: `gh run cancel <run-id>`, wait until it shows completed, then `gh run rerun <run-id> --failed`. Nothing in your change is wrong |
+| A macOS test job sits **Queued** for a long time | GitHub-hosted macOS runners can be scarce (which is why macOS runs one Python version only). Cancel and re-queue it: `gh run cancel <run-id>`, wait until it shows completed, then `gh run rerun <run-id> --failed`. Nothing in your change is wrong |
 | Every test job fails with assertions about plain text | Output changed under `FORCE_COLOR`. Tests must not depend on colour; use the `plain_console` fixture ([Testing](testing.md#fixtures)) |
 | `uv sync --locked` fails | `uv.lock` does not match `pyproject.toml`. Run `uv lock` and commit the lockfile |
 | **CHANGELOG updated** fails | Add an entry under `[Unreleased]`, or use the `skip-changelog` label if it truly has no user-facing effect |

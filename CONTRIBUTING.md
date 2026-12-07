@@ -134,7 +134,7 @@ Every PR runs these in CI (and most run locally via pre-commit):
 | ----------------------- | ----------------------------------------------------------------- |
 | Lint & format           | `ruff check`, `ruff format --check`                               |
 | Types                   | `mypy --strict`                                                   |
-| Tests                   | `pytest` on Python 3.12 and 3.13 × Linux, macOS, Windows; ≥ 80% coverage |
+| Tests                   | `pytest` on Python 3.12 and 3.13 × Linux, Windows, plus 3.13 on macOS; ≥ 80% coverage |
 | Packaging               | `uv build`, `twine check --strict`, clean-install smoke test      |
 | Container               | Docker build + smoke test, non-root assertion                     |
 | Static analysis         | CodeQL (Python, GitHub Actions)                                   |

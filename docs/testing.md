@@ -27,7 +27,7 @@ How the test suite is built, what it covers, and how to write tests that fit in.
 | Network | None |
 | API key | None needed |
 | Speed | A few seconds |
-| Matrix in CI | Python 3.12 and 3.13 on Linux, macOS and Windows |
+| Matrix in CI | Python 3.12 and 3.13 on Linux and Windows; 3.13 on macOS |
 
 ## Running the tests
 

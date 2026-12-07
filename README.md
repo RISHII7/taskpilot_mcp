@@ -189,7 +189,7 @@ taskpilot_mcp/
 - **Tests:** 402 tests, 100% line and branch coverage (the enforced floor is 80%), warnings are
   errors. The real agent loop and the real tools run in tests with a scripted stand-in for the
   model, so the suite needs no key and no network.
-- **Matrix:** Python 3.12 and 3.13 on Linux, macOS and Windows.
+- **Matrix:** Python 3.12 and 3.13 on Linux and Windows, and 3.13 on macOS.
 - **Supply chain:** pinned GitHub Actions, dependency review, a daily `pip-audit`, CodeQL,
   OpenSSF Scorecard, signed provenance and an SBOM on every release.
 
