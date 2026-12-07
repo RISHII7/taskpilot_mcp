@@ -112,8 +112,13 @@ Mondays at 06:00 UTC, for GitHub Actions, the Python dependencies (uv) and the D
 A **7-day cooldown** lets a new release prove itself before it is adopted. Commit messages use the
 Conventional prefixes (`ci`, `build`) and the PRs get dependency labels.
 
-Treat a Dependabot PR like any other: CI must be green. A failing update (for example a base image
-that is not supported yet) stays open until it is fixed or closed.
+The Docker `python` base image is the exception: Dependabot ignores new Python minor and major
+versions for it. The image moves only together with the CI test matrix and the `pyproject.toml`
+classifiers, because locked wheels may not exist for a new Python yet (a 3.15 bump failed for that
+reason) and the slim image has no compiler to build them from source.
+
+Treat a Dependabot PR like any other: CI must be green. A failing update stays open until it is
+fixed or closed.
 
 ## Labels and release notes
 

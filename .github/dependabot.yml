@@ -52,3 +52,9 @@ updates:
       prefix: "build"
       include: "scope"
     labels: ["dependencies", "docker", "area: docker"]
+    ignore:
+      # The base image only moves to a new Python minor or major together with the CI test matrix
+      # and the pyproject classifiers, never on its own: locked wheels (for example orjson) may not
+      # exist yet and the slim image has no compiler to build them from source.
+      - dependency-name: "python"
+        update-types: ["version-update:semver-major", "version-update:semver-minor"]
