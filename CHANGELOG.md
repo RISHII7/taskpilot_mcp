@@ -16,6 +16,21 @@ project adheres to [Semantic Versioning 2.0.0](https://semver.org/spec/v2.0.0.ht
 
 ### Added
 
+- **Terminal UI for the agent chat**: `taskpilot_mcp.ui`, built on `rich` and `prompt_toolkit`.
+  ([#27], [#28])
+  - A welcome banner (model, tools, how to get help), a spinner while the model works, and every
+    tool call shown as it happens (`-> update_task_status(task_id='...', status='done')`).
+  - Task lists appear as a table with a colour per status; the answer is rendered as Markdown
+    in a panel; errors are shown in a panel and the chat carries on, with a hint for rate limits.
+  - Slash commands: `/tasks` (straight from the database, no model call), `/clear` (a new
+    conversation), `/help`, `/quit`. `q`, `exit` and Ctrl+D still leave the chat.
+  - On a real terminal the prompt keeps arrow-key history across sessions (in the data
+    directory), suggests earlier lines and completes the slash commands. Pipes and redirects
+    fall back to plain input, and boxes degrade to ASCII on a console that cannot draw them.
+  - Text from the model, the user or the database is never parsed as markup, so a task titled
+    `[red]oops[/red]` prints as typed.
+  - 108 new tests for the renderers and input handling, plus chat-flow tests for every command
+    and for the failure paths.
 - **AI agent client**: `taskpilot_mcp.langchain_client`, a LangChain agent that loads the MCP
   server's tools and lets a free NVIDIA-hosted model call them (default
   `nvidia/nemotron-3-ultra-550b-a55b`). ([#25], [#26])
@@ -89,6 +104,10 @@ project adheres to [Semantic Versioning 2.0.0](https://semver.org/spec/v2.0.0.ht
 
 - The Docker image now stores tasks in a `/data` volume (owned by the non-root user, with
   `TASKPILOT_DATA_DIR=/data`), so they survive container restarts. ([#23], [#24])
+- New runtime dependencies for the chat UI: `rich` (now declared directly; it was already
+  installed through LangChain) and `prompt-toolkit`. ([#27], [#28])
+- The interactive chat no longer sends a placeholder first message to the model; it waits for
+  your question and shows the banner first. ([#27], [#28])
 - New runtime dependency: `langchain-nvidia-ai-endpoints`. The agent uses NVIDIA instead of
   OpenAI; `langchain-openai` stays installed. ([#25], [#26])
 - `taskpilot_mcp.database`: functions reordered (`get_all_tasks()` before
@@ -125,3 +144,5 @@ project adheres to [Semantic Versioning 2.0.0](https://semver.org/spec/v2.0.0.ht
 [#24]: https://github.com/RISHII7/taskpilot_mcp/pull/24
 [#25]: https://github.com/RISHII7/taskpilot_mcp/issues/25
 [#26]: https://github.com/RISHII7/taskpilot_mcp/pull/26
+[#27]: https://github.com/RISHII7/taskpilot_mcp/issues/27
+[#28]: https://github.com/RISHII7/taskpilot_mcp/pull/28
