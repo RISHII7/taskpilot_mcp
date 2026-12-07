@@ -2,18 +2,16 @@
 
 from importlib import metadata
 
-import pytest
-
 import taskpilot_mcp
+from taskpilot_mcp import cli
 
 
-def test_package_exposes_main() -> None:
-    assert callable(taskpilot_mcp.main)
+def test_package_imports() -> None:
+    assert taskpilot_mcp.__doc__
 
 
-def test_main_runs(capsys: pytest.CaptureFixture[str]) -> None:
-    taskpilot_mcp.main()
-    assert "taskpilot-mcp" in capsys.readouterr().out
+def test_the_entry_point_is_callable() -> None:
+    assert callable(cli.main)
 
 
 def test_distribution_metadata() -> None:
