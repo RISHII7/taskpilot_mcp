@@ -65,4 +65,12 @@ ENV PATH="/app/.venv/bin:${PATH}" \
 WORKDIR /app
 USER 10001:10001
 
+# The server listens on 8000. Inside a container it must bind to all interfaces to be reachable
+# through a published port; publish it with -p 127.0.0.1:8000:8000 to keep it on your machine only
+# (the server has no authentication).
+EXPOSE 8000
+
+# The image runs the server by default. Pass another command to use the rest of the CLI, for
+# example `docker run --rm taskpilot-mcp --version`.
 ENTRYPOINT ["taskpilot-mcp"]
+CMD ["serve", "--host", "0.0.0.0"]
