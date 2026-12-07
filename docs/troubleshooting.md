@@ -82,8 +82,8 @@ problems in one command.
 
 | Symptom | Cause | Fix |
 | --- | --- | --- |
-| `docker run taskpilot-mcp` prints the command help and exits | The image's entrypoint is the `taskpilot-mcp` command and no subcommand was given | Pass one: `docker run ... taskpilot-mcp serve --host 0.0.0.0` ([Docker](docker.md#run-it)) |
-| The server runs in the container but the host cannot connect | It binds to `127.0.0.1` inside the container | Add `--host 0.0.0.0` to `serve` and publish the port (`-p 127.0.0.1:8000:8000`) |
+| `docker run taskpilot-mcp` seems to hang after printing server log lines | It is the server: the image runs `serve` by default and stays in the foreground | Nothing is wrong. Stop it with Ctrl+C (`--rm` removes the container), or add `--detach` to run it in the background |
+| The server runs in the container but the host cannot connect | The port is not published, or a command that replaced the default (for example `serve` alone) leaves the server on `127.0.0.1` inside the container | Publish it (`-p 127.0.0.1:8000:8000`) and, if you override the command, keep `--host 0.0.0.0` |
 | `unable to open database file` or a permission error on a mounted folder | The folder is not writable by uid 10001 | `chown 10001:10001` the folder, or use a named volume |
 | Tasks vanish when the container is removed | No volume on `/data` | Mount one: `-v taskpilot-data:/data` |
 | Pulling `ghcr.io/rishii7/taskpilot_mcp` is denied | The package is not public yet | Ask the maintainer to make it public, or build locally: `docker build -t taskpilot-mcp .` |

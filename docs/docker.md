@@ -16,9 +16,9 @@ is the [`Dockerfile`](../Dockerfile).
 
 ## Read this first
 
-The image's entrypoint is the `taskpilot-mcp` command (see [Run it](#run-it)). With no arguments it
-only prints its help and exits, so **to run the server you pass `serve`**. Starting the server by
-default is on the [roadmap](limitations-and-roadmap.md#roadmap).
+The image runs the **MCP server** by default: its entrypoint is the `taskpilot-mcp` command and
+its default arguments are `serve --host 0.0.0.0` (see [Run it](#run-it)). The server has **no
+authentication**, so publish its port only to your own machine (`-p 127.0.0.1:8000:8000`).
 
 ## What the image is
 
@@ -50,36 +50,42 @@ docker build -t taskpilot-mcp \
 
 ## Run it
 
-With no arguments the container prints the command's help (what CI smoke-tests):
+The server, the way the image runs by default:
 
 ```bash
-docker run --rm taskpilot-mcp
-# usage: taskpilot-mcp [-h] [--version] COMMAND ...
+docker run --rm \
+  -p 127.0.0.1:8000:8000 \
+  -v taskpilot-data:/data \
+  taskpilot-mcp
 ```
 
-The **server** in a container:
-
-```bash
-docker run --rm -p 8000:8000   -v taskpilot-data:/data   taskpilot-mcp serve --host 0.0.0.0
-```
+Then connect a client to `http://127.0.0.1:8000/mcp` as usual.
 
 What each part does:
 
 | Part | Why |
 | --- | --- |
-| `serve --host 0.0.0.0` | Runs the server. It listens on `127.0.0.1` by default, which inside a container is unreachable from outside; `--host 0.0.0.0` makes it listen on all of the container's interfaces (`-e TASKPILOT_HOST=0.0.0.0` does the same) |
-| `-p 8000:8000` | Publishes the port. Use `-p 127.0.0.1:8000:8000` to expose it **only** to your own machine |
+| (the image's default command) | `serve --host 0.0.0.0`: inside a container the server must listen on all of the container's interfaces, or a published port could not reach it. On your own machine it still defaults to `127.0.0.1` |
+| `-p 127.0.0.1:8000:8000` | Publishes the port **only to your own machine**. `-p 8000:8000` exposes it to every network the host is on |
 | `-v taskpilot-data:/data` | Keeps tasks between runs ([below](#persisting-tasks)) |
 
-Then connect a client to `http://127.0.0.1:8000/mcp` as usual.
+Another port: the server inside the container always uses `8000`; change only the published side
+(`-p 127.0.0.1:9000:8000`) and point the client at `http://127.0.0.1:9000/mcp`. To change the
+container's own port, pass `serve --host 0.0.0.0 --port 9000` and publish that port.
+
+Other commands: anything after the image name replaces the default, so the rest of the command
+line is available.
+
+```bash
+docker run --rm taskpilot-mcp --version
+
+# With the server container running (give it a name with --name taskpilot):
+docker exec taskpilot taskpilot-mcp tasks
+```
 
 > **Security.** The server has no authentication. Publishing the port to a network (`-p 8000:8000`
 > on a machine other than your laptop) exposes your tasks to anyone who can reach it. Keep the
 > `127.0.0.1:` prefix unless you have put something in front of it. See [Security](security.md).
-
-> **Not covered by CI.** CI builds the image, runs the default command and checks that the user is
-> not root. The server-in-a-container recipe above is not exercised by an automated test. If it
-> does not work for you, please open an issue.
 
 ## Persisting tasks
 
@@ -142,8 +148,15 @@ Only the packages and the locked dependencies are in the image: no tests, no `.g
 The **Docker build & smoke test** job on every pull request:
 
 1. builds the image (not pushed);
-2. runs the default command (`docker run --rm taskpilot-mcp:ci`);
-3. confirms the container user is not root.
+2. runs `docker run --rm taskpilot-mcp:ci --version`;
+3. starts the container in the background with its port published to `127.0.0.1`, reads the tasks
+   from inside it with `taskpilot-mcp tasks` (so the server runs, as the non-root user, and
+   creates its database in `/data`), and asks `GET /mcp` through the published port (any HTTP
+   answer proves the server listens on all interfaces inside the container);
+4. confirms the container user is not root.
+
+Not covered: the chat inside a container, a named volume keeping data across container restarts,
+and a host folder with different ownership.
 
 The release workflow additionally builds for both architectures and pushes the tagged image with
 provenance and an SBOM. See [CI/CD](ci-cd.md) and [Releasing](releasing.md).

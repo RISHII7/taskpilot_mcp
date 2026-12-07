@@ -16,7 +16,6 @@ for what could come next. Nothing in the roadmap is a promise; it is where the g
 
 | Limitation | Effect | Workaround |
 | --- | --- | --- |
-| **The Docker image does not start the server by default.** Its entrypoint is the `taskpilot-mcp` command, which prints its help without a subcommand | `docker run` alone does nothing useful | Pass `serve --host 0.0.0.0` ([Docker](docker.md#run-it)) |
 | **Not published to PyPI.** The trusted publisher is not registered, and publishing is off | No `pip install taskpilot-mcp` | Install from a clone with `uv sync`, or use the release's wheel from GitHub |
 
 ### Configuration
@@ -65,7 +64,7 @@ for what could come next. Nothing in the roadmap is a promise; it is where the g
 | Limitation | Effect |
 | --- | --- |
 | **The real model and a real terminal are not in the automated tests** | Checked by hand ([Testing](testing.md#what-the-tests-do-not-cover)) |
-| **The server-in-a-container recipe is not exercised by CI** | CI builds the image and runs its default command only |
+| **The container is only smoke-tested** | CI starts the server in the image and reads the tasks back; the chat in a container and data surviving a restart are not tested |
 | **Diagrams are images** | Editing one means redrawing it ([diagram sources](diagrams/README.md)) |
 | **A macOS CI job can queue for a long time** | Cancel and re-run it ([CI/CD](ci-cd.md#when-ci-misbehaves)) |
 
@@ -84,8 +83,6 @@ decides ([GOVERNANCE.md](../GOVERNANCE.md)).
 
 ### Make it installable
 
-- Make the Docker image start the server by default (and let it bind to all interfaces when told
-  to).
 - Register the PyPI trusted publisher, enable `PUBLISH_TO_PYPI` and publish releases.
 
 ### Make it configurable
