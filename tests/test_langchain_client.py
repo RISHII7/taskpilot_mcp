@@ -106,8 +106,9 @@ def test_build_model_requires_an_api_key(clean_env: pytest.MonkeyPatch) -> None:
     with pytest.raises(RuntimeError, match="NVIDIA_API_KEY is not set") as error:
         agent.build_model()
 
-    assert "build.nvidia.com" in str(error.value)
-    assert ".env" in str(error.value)
+    message = str(error.value)
+    assert "Create a free key" in message  # tells the user where to get one
+    assert ".env" in message  # and where to put it
 
 
 @pytest.mark.parametrize("blank", ["", " ", "   ", "\t"])
