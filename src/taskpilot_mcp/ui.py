@@ -208,6 +208,8 @@ def tasks_from_tool_content(content: object) -> list[dict[str, Any]] | None:
     if isinstance(content, str):
         text = content
     elif isinstance(content, list):
+        if not content:  # the adapter sends no blocks at all for an empty list of tasks
+            return []
         text = "".join(
             str(block.get("text", "")) if isinstance(block, dict) else str(block)
             for block in content

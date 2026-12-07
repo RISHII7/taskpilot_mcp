@@ -148,7 +148,9 @@ async def run_turn(agent: Any, text: str, config: RunnableConfig | None = None) 
                             final = message.text
                     elif isinstance(message, ToolMessage):
                         if message.name == "list_tasks":
-                            tasks = ui.tasks_from_tool_content(message.content) or tasks
+                            listed = ui.tasks_from_tool_content(message.content)
+                            if listed is not None:  # an empty list is a real answer too
+                                tasks = listed
                         spinner.update("Thinking...")
 
     if tasks is not None:
@@ -188,7 +190,10 @@ async def handle_command(line: str, tools: Sequence[BaseTool], banner: Any) -> b
     elif command == "/tasks":
         tasks = await fetch_tasks(tools)
         if tasks is None:
-            ui.error("The server does not offer a list_tasks tool.")
+            ui.error(
+                "Could not read the task list: the server's list_tasks tool is missing or "
+                "returned something unexpected."
+            )
         else:
             ui.show_tasks(tasks)
     elif command == "/clear":
