@@ -5,6 +5,7 @@ transport, so tool registration, argument validation, the JSON schema and the re
 are all exercised. Storage is a temporary database (see ``conftest.py``); no network is used.
 """
 
+import asyncio
 import sqlite3
 from collections.abc import AsyncIterator
 from pathlib import Path
@@ -26,6 +27,13 @@ async def mcp_client(task_db: Path) -> AsyncIterator[Client[Any]]:
     """A connected in-memory client for the server, backed by an empty temporary database."""
     async with Client(server.mcp) as connected:
         yield connected
+
+
+@pytest.fixture
+def empty_data_dir(db: Path) -> Path:
+    """An existing, empty ``data/`` directory with no database file or table in it."""
+    db.parent.mkdir(parents=True)
+    return db.parent
 
 
 async def _create(client: Client[Any], **arguments: str) -> dict[str, str]:
@@ -360,15 +368,41 @@ def test_create_task_function_uses_the_documented_defaults(task_db: Path) -> Non
 # ------------------------------------------------------------------------ storage failures
 
 
-async def test_tools_fail_clearly_when_the_database_was_never_initialised(db: Path) -> None:
-    """The server does not call init_db() itself: without a table, the tools must raise."""
-    db.parent.mkdir(parents=True)
+async def test_server_creates_the_data_directory_and_table_on_start_up(db: Path) -> None:
+    """Fresh checkout: neither data/ nor the tasks table exists before the server starts."""
+    assert not db.parent.exists()
 
     async with Client(server.mcp) as client:
-        with pytest.raises(ToolError, match="no such table"):
-            await client.call_tool("list_tasks")
-        with pytest.raises(ToolError, match="no such table"):
-            await client.call_tool("create_task", {"title": "x"})
+        assert (await client.call_tool("list_tasks")).data == []
+
+    assert await asyncio.to_thread(db.is_file)
+
+
+async def test_first_tool_call_works_on_a_fresh_checkout(db: Path) -> None:
+    async with Client(server.mcp) as client:
+        task = await _create(client, title="First ever task")
+
+        assert (await client.call_tool("list_tasks")).data == [task]
+
+
+async def test_start_up_keeps_tasks_from_an_earlier_run(task_db: Path) -> None:
+    """Restarting the server must never wipe or alter what is already stored."""
+    async with Client(server.mcp) as first_run:
+        task = await _create(first_run, title="Survives a restart")
+
+    async with Client(server.mcp) as second_run:
+        assert (await second_run.call_tool("list_tasks")).data == [task]
+
+
+async def test_start_up_works_when_only_the_data_directory_exists(empty_data_dir: Path) -> None:
+    """The directory is there but the table is not (for example, an empty data/ folder)."""
+    async with Client(server.mcp) as client:
+        assert (await client.call_tool("list_tasks")).data == []
+
+
+def test_the_server_registers_its_lifespan() -> None:
+    assert server.lifespan is not None
+    assert server.mcp.name == "MCP SERVER ACL"
 
 
 async def test_a_duplicate_id_surfaces_as_a_tool_error(

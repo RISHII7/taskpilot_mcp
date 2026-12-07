@@ -23,6 +23,8 @@ project adheres to [Semantic Versioning 2.0.0](https://semver.org/spec/v2.0.0.ht
   - `list_tasks()`: returns every stored task.
   - `update_task_status(task_id, status)`: `status` is limited to `todo`, `in_progress` or
     `done`; returns the updated task, or an error dictionary for an unknown id.
+  - Creates `data/` and the `tasks` table on start-up, so a fresh checkout works without manual
+    set-up; existing tasks are never touched. ([#21], [#22])
 - **Demo client**: `taskpilot_mcp.client`, which lists the tools, creates a task, then updates
   *that* task using the id the server returned. An error reply to the update raises
   `RuntimeError` instead of being ignored. ([#19], [#20])
@@ -93,3 +95,5 @@ project adheres to [Semantic Versioning 2.0.0](https://semver.org/spec/v2.0.0.ht
 [#18]: https://github.com/RISHII7/taskpilot_mcp/pull/18
 [#19]: https://github.com/RISHII7/taskpilot_mcp/issues/19
 [#20]: https://github.com/RISHII7/taskpilot_mcp/pull/20
+[#21]: https://github.com/RISHII7/taskpilot_mcp/issues/21
+[#22]: https://github.com/RISHII7/taskpilot_mcp/pull/22
