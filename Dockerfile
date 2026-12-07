@@ -50,9 +50,17 @@ RUN groupadd --system --gid 10001 app \
 
 COPY --from=builder --chown=app:app /app/.venv /app/.venv
 
+# Persistent task storage. The package is installed inside the virtualenv, so the database must
+# not live next to the code: it goes in /data, owned by the non-root user and declared a volume.
+# The chown comes before VOLUME so that a new volume inherits it. Mount a named volume (or a host
+# directory) on /data to keep tasks across container restarts.
+RUN mkdir /data && chown app:app /data
+VOLUME ["/data"]
+
 ENV PATH="/app/.venv/bin:${PATH}" \
     PYTHONUNBUFFERED=1 \
-    PYTHONDONTWRITEBYTECODE=1
+    PYTHONDONTWRITEBYTECODE=1 \
+    TASKPILOT_DATA_DIR=/data
 
 WORKDIR /app
 USER 10001:10001
