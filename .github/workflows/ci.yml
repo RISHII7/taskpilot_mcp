@@ -59,6 +59,11 @@ jobs:
       matrix:
         os: [ubuntu-latest, windows-latest, macos-latest]
         python: ["3.12", "3.13"]
+        exclude:
+          # The macOS runner pool is often backed up, and the required CI success check waits for
+          # every leg. macOS runs the newest Python only; 3.12 is covered on Linux and Windows.
+          - os: macos-latest
+            python: "3.12"
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
