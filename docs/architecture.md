@@ -41,9 +41,10 @@ import the server; they talk to it only through the protocol.
 | Module | Responsibility | Depends on |
 | --- | --- | --- |
 | [`database.py`](../src/taskpilot_mcp/database.py) | Decide where the file lives, create the table, save, list and update tasks | standard library only |
-| [`server.py`](../src/taskpilot_mcp/server.py) | Define the three MCP tools, validate inputs, create ids, run start-up | `database`, `fastmcp` |
-| [`client.py`](../src/taskpilot_mcp/client.py) | A scripted tour of every tool, without a model | `fastmcp` |
-| [`langchain_client.py`](../src/taskpilot_mcp/langchain_client.py) | Build the model, run the agent, the chat loop and the slash commands | `database` (for the history path), `ui`, `langchain`, `langgraph`, NVIDIA integration |
+| [`config.py`](../src/taskpilot_mcp/config.py) | Decide where the server listens and where the clients connect, from environment variables | standard library only |
+| [`server.py`](../src/taskpilot_mcp/server.py) | Define the three MCP tools, validate inputs, create ids, run start-up | `database`, `config`, `fastmcp` |
+| [`client.py`](../src/taskpilot_mcp/client.py) | A scripted tour of every tool, without a model | `config`, `fastmcp` |
+| [`langchain_client.py`](../src/taskpilot_mcp/langchain_client.py) | Build the model, run the agent, the chat loop and the slash commands | `config`, `database` (for the history path), `ui`, `langchain`, `langgraph`, NVIDIA integration |
 | [`ui.py`](../src/taskpilot_mcp/ui.py) | Turn values into styled output and read the user's line | `rich`, `prompt_toolkit` |
 | [`__init__.py`](../src/taskpilot_mcp/__init__.py) | The `taskpilot-mcp` console script (a placeholder) | none |
 

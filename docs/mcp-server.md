@@ -23,7 +23,7 @@ from your own client.
 | Server name | `MCP SERVER ACL` |
 | Framework | [FastMCP](https://gofastmcp.com) 4.x |
 | Transport | Streamable HTTP |
-| Address | `http://127.0.0.1:8000/mcp` |
+| Address | `http://127.0.0.1:8000/mcp` (host and port are [configurable](configuration.md#taskpilot_host)) |
 | Tools | `create_task`, `list_tasks`, `update_task_status` |
 | Resources and prompts | none |
 | Authentication | none (local use only; see [Security](security.md)) |
@@ -46,10 +46,12 @@ that reports `Unknown tool` is talking to a server that is older than the code o
 The server uses **streamable HTTP**, the current MCP transport for HTTP servers. A client opens
 a session at `http://127.0.0.1:8000/mcp`, then lists and calls tools over it.
 
-- The server binds to `127.0.0.1`, so only programs on the same machine can reach it. This is
-  FastMCP's default host.
-- The port (`8000`) and the path (`/mcp`) are fixed in code today. See
-  [Configuration](configuration.md#fixed-in-code).
+- By default the server binds to `127.0.0.1`, so only programs on the same machine can reach it.
+  [`TASKPILOT_HOST`](configuration.md#taskpilot_host) changes that; read [Security](security.md)
+  first.
+- The port is `8000` unless [`TASKPILOT_PORT`](configuration.md#taskpilot_port) says otherwise,
+  and the path is always `/mcp`. The demo client and the chat follow the same variables, or
+  [`TASKPILOT_URL`](configuration.md#taskpilot_url).
 - You normally do not write HTTP by hand. Use an MCP client library (the examples below use
   FastMCP's client), because a session involves an initialisation handshake.
 

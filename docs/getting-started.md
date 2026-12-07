@@ -81,7 +81,8 @@ uv run python src/taskpilot_mcp/server.py
 
 FastMCP prints a banner and then serves **streamable HTTP at `http://127.0.0.1:8000/mcp`**. On
 start-up the server creates the `data/` directory and the `tasks` table if they are missing, so
-there is nothing to set up by hand. Leave this terminal running.
+there is nothing to set up by hand. Leave this terminal running. (To use another port, set
+`TASKPILOT_PORT` for the server and for the client; see [Configuration](configuration.md#taskpilot_port).)
 
 > **Restart after code changes.** The server reads its tool list once at start-up. If you edit a
 > tool, stop the server (Ctrl+C) and start it again. A client reporting `Unknown tool` almost
@@ -171,7 +172,7 @@ uv sync --all-groups
 uv run pytest
 ```
 
-325 tests run in a few seconds and need no key and no network. They use a temporary database, so
+369 tests run in a few seconds and need no key and no network. They use a temporary database, so
 your real tasks are never touched. See [Testing](testing.md).
 
 ## Optional: Docker

@@ -21,7 +21,7 @@ How the test suite is built, what it covers, and how to write tests that fit in.
 | Fact | Value |
 | --- | --- |
 | Framework | pytest 9 with `pytest-asyncio` (`asyncio_mode = "auto"`) and `pytest-cov` |
-| Tests | **325** |
+| Tests | **369** |
 | Coverage | **100%** of lines and branches (enforced floor: 80%) |
 | Warnings | Treated as errors (`filterwarnings = ["error"]`) |
 | Network | None |
@@ -57,6 +57,7 @@ data), and run everything else for real.** So when the agent test says a task mo
 | File | Tests | What it covers |
 | --- | --- | --- |
 | [`test_database.py`](../tests/test_database.py) | 46 | Schema, round trips, duplicate ids, SQL-as-text, Unicode, closed connections, unknown ids, and every rule of data-directory resolution |
+| [`test_config.py`](../tests/test_config.py) | 44 | The address settings: defaults, every override, blank and invalid values, IPv6, wildcard hosts, and that the server, demo client and chat really use them |
 | [`test_server.py`](../tests/test_server.py) | 49 | The three tools through FastMCP's in-memory transport: schemas, defaults, validation, error results, lifecycle, start-up (the lifespan) |
 | [`test_client.py`](../tests/test_client.py) | 29 | The demo client against the real server in memory: every helper, error handling, the `__main__` path, the configured URL |
 | [`test_langchain_client.py`](../tests/test_langchain_client.py) | 70 | `build_model` (key handling, options, no network), `main`, `main2` (every command, memory, errors, Ctrl+D, empty lines), `run_turn`, output safety, the `__main__` path |

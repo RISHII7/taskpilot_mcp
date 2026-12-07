@@ -27,9 +27,9 @@ problems in one command.
 | --- | --- | --- |
 | `Unknown tool: 'list_tasks'` (or any tool name) | The running server was started **before** the tool existed; the tool list is read once at start-up | Stop the server (Ctrl+C) and start it again |
 | A connection error (for example connection refused) when a client or the chat starts | The server is not running | Start it: `uv run python src/taskpilot_mcp/server.py` |
-| `address already in use` or a failure to bind port 8000 when starting the server | Another process holds port 8000, often a server you forgot to stop | Find it: PowerShell `Get-NetTCPConnection -LocalPort 8000`, or `lsof -i :8000` on macOS and Linux. Stop it, or stop the old server. The port is fixed in code today |
-| The server runs but the client still cannot connect | The client URL does not match | Both must use `http://127.0.0.1:8000/mcp` (the path `/mcp` matters). See [Configuration](configuration.md#fixed-in-code) |
-| Works on the same machine, not from another | By design: it binds to `127.0.0.1` | See [Security](security.md#running-the-server-safely) before changing that |
+| `address already in use` or a failure to bind port 8000 when starting the server | Another process holds port 8000, often a server you forgot to stop | Find it: PowerShell `Get-NetTCPConnection -LocalPort 8000`, or `lsof -i :8000` on macOS and Linux. Stop it, or stop the old server, or start the new one on another port with `TASKPILOT_PORT` ([Configuration](configuration.md#taskpilot_port)) |
+| The server runs but the client still cannot connect | The client URL does not match | The server's `TASKPILOT_PORT` and the client's `TASKPILOT_PORT` or `TASKPILOT_URL` must agree; by default both use `http://127.0.0.1:8000/mcp` (the path `/mcp` matters). See [Configuration](configuration.md#taskpilot_url) |
+| Works on the same machine, not from another | By design: it binds to `127.0.0.1` unless `TASKPILOT_HOST` says otherwise | See [Security](security.md#running-the-server-safely) before changing that |
 | Claude Code does not show the tools | The server is not running, or the project's `.mcp.json` server was not approved | Start the server, then approve `taskpilot-mcp` when Claude Code asks (or check `/mcp`) |
 
 ## The agent chat
