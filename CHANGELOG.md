@@ -16,6 +16,9 @@ project adheres to [Semantic Versioning 2.0.0](https://semver.org/spec/v2.0.0.ht
 
 ### Added
 
+- **Project MCP config**: `.mcp.json` registers the local server (`http://127.0.0.1:8000/mcp`)
+  for MCP-aware tools such as Claude Code, so a fresh clone can connect without set-up.
+  ([#29], [#30])
 - **Terminal UI for the agent chat**: `taskpilot_mcp.ui`, built on `rich` and `prompt_toolkit`.
   ([#27], [#28])
   - A welcome banner (model, tools, how to get help), a spinner while the model works, and every
@@ -146,3 +149,5 @@ project adheres to [Semantic Versioning 2.0.0](https://semver.org/spec/v2.0.0.ht
 [#26]: https://github.com/RISHII7/taskpilot_mcp/pull/26
 [#27]: https://github.com/RISHII7/taskpilot_mcp/issues/27
 [#28]: https://github.com/RISHII7/taskpilot_mcp/pull/28
+[#29]: https://github.com/RISHII7/taskpilot_mcp/issues/29
+[#30]: https://github.com/RISHII7/taskpilot_mcp/pull/30
