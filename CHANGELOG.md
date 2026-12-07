@@ -10,6 +10,15 @@ project adheres to [Semantic Versioning 2.0.0](https://semver.org/spec/v2.0.0.ht
 
 ## [Unreleased]
 
+### Changed
+
+- **The Docker image runs the server by default**: `CMD ["serve", "--host", "0.0.0.0"]` behind the
+  `taskpilot-mcp` entrypoint, with `EXPOSE 8000`, so `docker run -p 127.0.0.1:8000:8000
+  taskpilot-mcp` serves the tools. Other commands go after the image name
+  (`docker run --rm taskpilot-mcp --version`). The CI Docker job now starts the server in the
+  image, reads the tasks back from inside the container and checks that the published port
+  answers. ([#46], [#50])
+
 ### Added
 
 - **The `taskpilot-mcp` command**: `serve` (with `--host` and `--port`), `chat` and `tasks`,
@@ -179,6 +188,8 @@ project adheres to [Semantic Versioning 2.0.0](https://semver.org/spec/v2.0.0.ht
 [Unreleased]: https://github.com/RISHII7/taskpilot_mcp/compare/v0.1.1...dev
 [0.1.1]: https://github.com/RISHII7/taskpilot_mcp/releases/tag/v0.1.1
 [0.1.0]: https://github.com/RISHII7/taskpilot_mcp/releases/tag/v0.1.0
+[#46]: https://github.com/RISHII7/taskpilot_mcp/issues/46
+[#50]: https://github.com/RISHII7/taskpilot_mcp/pull/50
 [#45]: https://github.com/RISHII7/taskpilot_mcp/issues/45
 [#49]: https://github.com/RISHII7/taskpilot_mcp/pull/49
 [#47]: https://github.com/RISHII7/taskpilot_mcp/issues/47

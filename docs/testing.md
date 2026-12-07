@@ -181,6 +181,7 @@ On CI, the Ubuntu/Python 3.13 job writes a Markdown coverage summary to the run 
   in the PR, because it is non-deterministic, rate limited and needs a key.
 - **A real terminal.** The interactive `prompt_toolkit` experience (history keys, ghost text, tab
   completion) is checked by hand; the tests verify how it is configured.
-- **The container as a server.** CI builds the image and smoke-tests the default command only.
+- **The container beyond a smoke test.** CI starts the server in the image and reads the tasks
+  back; the chat inside a container and data surviving a container restart are not tested.
 - **Live GitHub behaviour.** Workflows are validated by running them; `release_tools.py` has unit
   tests.
