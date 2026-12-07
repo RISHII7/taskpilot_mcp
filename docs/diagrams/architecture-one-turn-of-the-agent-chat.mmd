@@ -1,0 +1,30 @@
+sequenceDiagram
+    autonumber
+    actor U as You
+    participant UI as ui.py
+    participant RT as run_turn
+    participant AG as LangChain agent
+    participant LLM as NVIDIA model
+    participant MCP as MCP server
+    participant DB as SQLite
+
+    U->>UI: type a question
+    UI->>RT: the line
+    RT->>AG: astream(message, thread_id)
+    AG->>LLM: conversation and tool schemas
+    LLM-->>AG: call list_tasks
+    AG-->>RT: update with the tool call
+    RT-->>U: shows the line "-> list_tasks()"
+    AG->>MCP: call list_tasks
+    MCP->>DB: SELECT all tasks
+    DB-->>MCP: rows
+    MCP-->>AG: tasks as JSON
+    AG->>LLM: conversation and tool result
+    LLM-->>AG: call update_task_status
+    AG->>MCP: call update_task_status
+    MCP->>DB: UPDATE then SELECT
+    MCP-->>AG: the updated task
+    AG->>LLM: conversation and result
+    LLM-->>AG: final answer, no tool call
+    AG-->>RT: update with the answer
+    RT-->>U: task table, then the answer as Markdown

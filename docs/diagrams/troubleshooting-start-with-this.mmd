@@ -1,0 +1,7 @@
+flowchart TD
+    a["Something is wrong"] --> b{"Does the demo client work? (client.py)"}
+    b -->|"no: connection error"| c["The server is not running or the port is taken: see Connecting"]
+    b -->|"no: Unknown tool"| d["Restart the server"]
+    b -->|yes| e{"Is it the chat?"}
+    e -->|yes| f["See The agent chat"]
+    e -->|no| g["See Tasks and the database, or The terminal"]

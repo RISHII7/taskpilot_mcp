@@ -1,0 +1,13 @@
+sequenceDiagram
+    autonumber
+    actor U as You
+    participant CH as chat loop
+    participant MCP as MCP server
+    participant DB as SQLite
+    U->>CH: /tasks
+    CH->>MCP: call list_tasks directly
+    MCP->>DB: SELECT all tasks
+    DB-->>MCP: rows
+    MCP-->>CH: tasks as JSON
+    CH-->>U: task table
+    Note over CH: no model call, so no API quota is used

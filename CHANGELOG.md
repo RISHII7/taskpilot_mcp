@@ -10,6 +10,29 @@ project adheres to [Semantic Versioning 2.0.0](https://semver.org/spec/v2.0.0.ht
 
 ## [Unreleased]
 
+## [0.1.1] - 2026-12-07
+
+> **Documentation and CI fixes.** The complete documentation set, and two CI fixes: Dependabot no
+> longer proposes unsupported Python base images and the Labeler runs again. No code changes.
+
+### Added
+
+- **Complete documentation**: a rewritten `README.md` and a `docs/` set covering getting started,
+  configuration, architecture, the MCP server, the database, the agent chat, the terminal UI,
+  Docker, development, testing, CI/CD, releasing, security, troubleshooting, limitations and a
+  glossary. ([#34], [#35])
+- **Diagrams as images**: 29 diagrams kept as Mermaid sources in `docs/diagrams/` and rendered to
+  PNG in `docs/images/`, so they display in any Markdown viewer. ([#34], [#35])
+
+### Changed
+
+- **Labeler workflow uses `pull_request`** instead of `pull_request_target`, which GitHub has
+  blocked on public repositories without an Actions policy since 2026-12-02 (every run ended in
+  `startup_failure`). Forked and Dependabot PRs are skipped. ([#39], [#40])
+- **Dependabot ignores Python minor and major bumps of the Docker base image**, so the image
+  only moves together with the CI matrix and the package classifiers. Dependabot's 3.12 to 3.15
+  bump failed because the locked `orjson` has no Python 3.15 wheel. ([#36], [#37])
+
 ## [0.1.0] - 2026-12-07
 
 > **First release.** Repository foundation, task storage, a working MCP server with a demo
@@ -133,8 +156,15 @@ project adheres to [Semantic Versioning 2.0.0](https://semver.org/spec/v2.0.0.ht
 - All third-party GitHub Actions are pinned to full commit SHAs, and every workflow declares
   least-privilege `permissions`. ([#3])
 
-[Unreleased]: https://github.com/RISHII7/taskpilot_mcp/compare/v0.1.0...dev
+[Unreleased]: https://github.com/RISHII7/taskpilot_mcp/compare/v0.1.1...dev
+[0.1.1]: https://github.com/RISHII7/taskpilot_mcp/releases/tag/v0.1.1
 [0.1.0]: https://github.com/RISHII7/taskpilot_mcp/releases/tag/v0.1.0
+[#39]: https://github.com/RISHII7/taskpilot_mcp/issues/39
+[#40]: https://github.com/RISHII7/taskpilot_mcp/pull/40
+[#36]: https://github.com/RISHII7/taskpilot_mcp/issues/36
+[#37]: https://github.com/RISHII7/taskpilot_mcp/pull/37
+[#34]: https://github.com/RISHII7/taskpilot_mcp/issues/34
+[#35]: https://github.com/RISHII7/taskpilot_mcp/pull/35
 [#32]: https://github.com/RISHII7/taskpilot_mcp/issues/32
 [#33]: https://github.com/RISHII7/taskpilot_mcp/pull/33
 [#1]: https://github.com/RISHII7/taskpilot_mcp/pull/1
