@@ -7,7 +7,8 @@ Publishes three task tools over MCP, backed by the SQLite layer in :mod:`taskpil
 * ``update_task_status``: change the status of one task.
 
 Run it with ``uv run python src/taskpilot_mcp/server.py``; it serves streamable HTTP at
-``http://127.0.0.1:8000/mcp``. The tool list is read once at start-up, so restart the server
+``http://127.0.0.1:8000/mcp`` unless ``TASKPILOT_HOST`` or ``TASKPILOT_PORT`` say otherwise (see
+:mod:`taskpilot_mcp.config`). The tool list is read once at start-up, so restart the server
 after adding or renaming a tool.
 
 On start-up the server creates the ``data/`` directory and the ``tasks`` table if they are
@@ -21,6 +22,7 @@ from uuid import uuid4
 
 from fastmcp import FastMCP
 
+from taskpilot_mcp import config
 from taskpilot_mcp.database import get_all_tasks, init_db, save_task, update_task_status_in_db
 
 
@@ -100,5 +102,6 @@ def update_task_status(
 
 
 if __name__ == "__main__":
-    # Streamable HTTP transport; clients connect to http://127.0.0.1:8000/mcp.
-    mcp.run(transport="http", port=8000)
+    # Streamable HTTP transport. The address comes from the environment (default
+    # http://127.0.0.1:8000/mcp); the clients read the same variables, so they stay in step.
+    mcp.run(transport="http", host=config.resolve_host(), port=config.resolve_port())
