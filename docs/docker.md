@@ -43,7 +43,7 @@ Optional build arguments fill the OCI labels; the release workflow sets them:
 
 ```bash
 docker build -t taskpilot-mcp \
-  --build-arg VERSION=0.2.0 \
+  --build-arg VERSION=0.2.1 \
   --build-arg REVISION="$(git rev-parse HEAD)" \
   --build-arg CREATED="$(date -u +%Y-%m-%dT%H:%M:%SZ)" .
 ```
@@ -117,11 +117,11 @@ Every release publishes a multi-architecture image to the GitHub Container Regis
 | --- | --- |
 | Name | `ghcr.io/rishii7/taskpilot_mcp` |
 | Architectures | `linux/amd64`, `linux/arm64` |
-| Tags | `0.2.0` (exact), `0.2` (minor line), and `latest` for stable releases. A bare major tag (`0`) is **not** published while the project is `0.x` |
+| Tags | `0.2.1` (exact), `0.2` (minor line), and `latest` for stable releases. A bare major tag (`0`) is **not** published while the project is `0.x` |
 | Provenance | Build provenance and an SBOM are attached, and the image is attested |
 
 ```bash
-docker pull ghcr.io/rishii7/taskpilot_mcp:0.2.0
+docker pull ghcr.io/rishii7/taskpilot_mcp:0.2.1
 ```
 
 If the pull is denied, the package may not have been made public yet; the repository owner can
