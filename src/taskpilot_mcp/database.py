@@ -178,7 +178,7 @@ if __name__ == "__main__":
     # Manual smoke run against the real database (excluded from coverage and from the tests).
     print("TEST 1: Existing task")  # noqa: T201
     print(  # noqa: T201
-        update_task_status_in_db(task_id="26f5a22e-4944-470d-9cbc-06c75a5227a1", status="done")
+        update_task_status_in_db(task_id="903f8f6b-4ed5-4ffa-903c-75ab880d3d42", status="done")
     )
 
     print("TEST 2: Nonexistent task")  # noqa: T201
