@@ -148,9 +148,21 @@ def unknown_command(line: str, out: Console | None = None) -> None:
     _out(out).print(message)
 
 
+def user_line(text: str, out: Console | None = None) -> None:
+    """Echo a question the program asks on the user's behalf, in the style of the prompt."""
+    line = Text.assemble(("You", "bold cyan"), " > ")
+    line.append(text)
+    _out(out).print(line)
+
+
+def notice(text: str, out: Console | None = None) -> None:
+    """Print a short dim status message, for example "Started a new conversation."."""
+    _out(out).print(Text(text, style="dim"))
+
+
 def goodbye(out: Console | None = None) -> None:
     """Print the sign-off shown when the chat ends."""
-    _out(out).print(Text("Goodbye!", style="dim"))
+    notice("Goodbye!", out)
 
 
 # ------------------------------------------------------------------------------------- tasks
