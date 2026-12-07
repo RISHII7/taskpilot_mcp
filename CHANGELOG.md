@@ -10,6 +10,12 @@ project adheres to [Semantic Versioning 2.0.0](https://semver.org/spec/v2.0.0.ht
 
 ## [Unreleased]
 
+### Changed
+
+- **Dependabot ignores Python minor and major bumps of the Docker base image**, so the image
+  only moves together with the CI matrix and the package classifiers. Dependabot's 3.12 to 3.15
+  bump failed because the locked `orjson` has no Python 3.15 wheel. ([#36], [#37])
+
 ### Added
 
 - **Complete documentation**: a rewritten `README.md` and a `docs/` set covering getting started,
@@ -144,6 +150,8 @@ project adheres to [Semantic Versioning 2.0.0](https://semver.org/spec/v2.0.0.ht
 
 [Unreleased]: https://github.com/RISHII7/taskpilot_mcp/compare/v0.1.0...dev
 [0.1.0]: https://github.com/RISHII7/taskpilot_mcp/releases/tag/v0.1.0
+[#36]: https://github.com/RISHII7/taskpilot_mcp/issues/36
+[#37]: https://github.com/RISHII7/taskpilot_mcp/pull/37
 [#34]: https://github.com/RISHII7/taskpilot_mcp/issues/34
 [#35]: https://github.com/RISHII7/taskpilot_mcp/pull/35
 [#32]: https://github.com/RISHII7/taskpilot_mcp/issues/32
