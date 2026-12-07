@@ -1,0 +1,4 @@
+flowchart LR
+    f["feat/*, fix/*, docs/*, chore/*, ci/*, build/*, refactor/*, test/*"] -->|"PR"| dev["dev (integration)"]
+    dev -->|"release PR"| main["main (released code only)"]
+    main -->|"tag vX.Y.Z"| rel["Release"]

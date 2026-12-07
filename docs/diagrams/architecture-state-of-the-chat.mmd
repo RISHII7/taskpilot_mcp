@@ -1,0 +1,13 @@
+stateDiagram-v2
+    [*] --> Starting
+    Starting --> Waiting: key present, tools loaded, banner shown
+    Starting --> [*]: no NVIDIA_API_KEY
+    Waiting --> Waiting: empty line
+    Waiting --> Command: line starts with a slash
+    Waiting --> Turn: any other line
+    Waiting --> Leaving: q, exit, quit, /quit, Ctrl+D, Ctrl+C
+    Command --> Waiting: /tasks, /help or unknown command
+    Command --> Waiting: /clear starts a new thread
+    Turn --> Waiting: answer shown
+    Turn --> Waiting: error shown, chat continues
+    Leaving --> [*]: Goodbye

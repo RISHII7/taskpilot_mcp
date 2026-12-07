@@ -1,0 +1,8 @@
+flowchart LR
+    A["Issue"] --> B["Branch from dev"]
+    B --> C["Small atomic commits"]
+    C --> D["Tests and docs"]
+    D --> E["Changelog entry"]
+    E --> F["Pull request into dev"]
+    F --> G["CI green"]
+    G --> H["Merge commit"]

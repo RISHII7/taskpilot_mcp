@@ -1,0 +1,4 @@
+flowchart TD
+    A["read_line called"] --> B{"stdin and stdout both a terminal?"}
+    B -->|yes| C["prompt_toolkit session: history, suggestions, completion, toolbar"]
+    B -->|no| D["Print the styled prompt, then input() in a worker thread"]

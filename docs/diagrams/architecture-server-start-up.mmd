@@ -1,0 +1,14 @@
+sequenceDiagram
+    autonumber
+    participant Op as You
+    participant FM as FastMCP
+    participant LS as lifespan
+    participant DB as database
+    Op->>FM: python server.py
+    FM->>LS: enter lifespan
+    LS->>DB: init_db()
+    DB->>DB: create data dir if missing
+    DB->>DB: CREATE TABLE IF NOT EXISTS tasks
+    DB-->>LS: done
+    LS-->>FM: ready
+    FM-->>Op: serving http://127.0.0.1:8000/mcp

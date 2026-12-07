@@ -1,0 +1,7 @@
+flowchart TD
+    A["Process starts"] --> B{"Which program?"}
+    B -->|"server.py"| C["Reads the real environment only, no .env loading"]
+    B -->|"langchain_client.py"| D["load_dotenv() reads .env into the environment"]
+    D --> E["Real environment variables are not overridden by .env"]
+    C --> F["database.py resolves the data dir once, at import time"]
+    E --> F

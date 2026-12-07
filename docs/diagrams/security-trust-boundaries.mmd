@@ -1,0 +1,18 @@
+flowchart LR
+    subgraph local["Your computer: trusted, single user"]
+        you(["You"])
+        chat["Agent chat"]
+        srv["MCP server on 127.0.0.1:8000"]
+        db[("tasks.db")]
+        env[".env with the API key"]
+    end
+    subgraph remote["Outside: not under your control"]
+        nv["NVIDIA API"]
+        gh["GitHub and GHCR"]
+    end
+    you --> chat
+    chat --> srv
+    srv --> db
+    env -.-> chat
+    chat -->|"HTTPS: conversation and tasks"| nv
+    gh -.->|"packages, images"| local

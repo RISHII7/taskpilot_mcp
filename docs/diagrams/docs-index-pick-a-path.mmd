@@ -1,0 +1,22 @@
+flowchart TD
+    start([What do you want to do?])
+    start --> use["Use it"]
+    start --> build["Build on it"]
+    start --> contribute["Contribute"]
+    start --> operate["Release or operate it"]
+
+    use --> g1["Getting started"]
+    g1 --> g2["Agent chat"]
+    g2 --> g3["Troubleshooting"]
+
+    build --> b1["Architecture"]
+    b1 --> b2["MCP server and tools"]
+    b2 --> b3["Database"]
+
+    contribute --> c1["Development"]
+    c1 --> c2["Testing"]
+    c2 --> c3["CI/CD"]
+
+    operate --> o1["Releasing"]
+    o1 --> o2["Docker"]
+    o2 --> o3["Security"]

@@ -1,0 +1,5 @@
+flowchart TB
+    v["verify: tag, version, changelog, branch"] --> b["build: wheel, sdist, CycloneDX SBOM, signed provenance"]
+    v --> i["publish-image: GHCR, amd64 and arm64"]
+    b --> g["github-release: notes plus assets"]
+    b --> p["publish-pypi: opt-in"]

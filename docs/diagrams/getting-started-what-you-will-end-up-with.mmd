@@ -1,0 +1,10 @@
+flowchart LR
+    subgraph t1["Terminal 1"]
+        server["MCP server at 127.0.0.1:8000/mcp"]
+    end
+    subgraph t2["Terminal 2"]
+        chat["Agent chat or demo client"]
+    end
+    server <--> db[("data/tasks.db")]
+    chat <-->|MCP| server
+    chat <-->|"model API, chat only"| nvidia[("NVIDIA build.nvidia.com")]

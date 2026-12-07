@@ -1,0 +1,20 @@
+flowchart TB
+    person(["You"])
+    subgraph machine["Your computer"]
+        subgraph clients["Clients"]
+            chat["Agent chat"]
+            demo["Demo client"]
+            other["Other MCP clients"]
+        end
+        server["MCP server"]
+        files[("tasks.db and chat_history")]
+    end
+    nvidia[("NVIDIA API: integrate.api.nvidia.com")]
+
+    person --> chat
+    person --> other
+    chat -->|MCP| server
+    demo -->|MCP| server
+    other -->|MCP| server
+    server --> files
+    chat -->|"HTTPS, API key"| nvidia
