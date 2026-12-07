@@ -29,6 +29,7 @@ dependencies = [
     "fastmcp>=4.2.7",
     "langchain-nvidia-ai-endpoints>=1.5.0",
     "rich>=15.0.0",
+    "prompt-toolkit>=3.0.50",
 ]
 
 [project.urls]
