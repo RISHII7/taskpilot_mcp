@@ -1,19 +1,57 @@
 """SQLite persistence layer for TaskPilot MCP.
 
-Tasks are stored in a single ``tasks`` table inside ``<project root>/data/tasks.db``, using only
-the standard-library ``sqlite3`` module. Every function opens its own short-lived connection and
-always closes it in a ``finally`` block, so no connection is ever left open, even on an error.
+Tasks are stored in a single ``tasks`` table in ``tasks.db``, using only the standard-library
+``sqlite3`` module. Every function opens its own short-lived connection and always closes it in a
+``finally`` block, so no connection is ever left open, even on an error.
 
-Call :func:`init_db` once before using any other function, so the table exists.
+Where the database lives is decided by :func:`resolve_data_dir`:
+
+1. the ``TASKPILOT_DATA_DIR`` environment variable, when it is set;
+2. ``<project root>/data`` when running from a source checkout;
+3. ``./data`` (relative to the current directory) for an installed package.
+
+Call :func:`init_db` once before using any other function, so the table exists. The MCP server
+does this itself when it starts.
 """
 
+import os
 import sqlite3
+from collections.abc import Mapping
 from pathlib import Path
 
-# <project root>/src/taskpilot_mcp/database.py -> parents[2] is the project root.
+#: Name of the environment variable that overrides the data directory.
+DATA_DIR_ENV = "TASKPILOT_DATA_DIR"
+
+# <project root>/src/taskpilot_mcp/database.py -> parents[2] is the project root. This is only
+# meaningful in a source checkout; in an installed package it points somewhere else entirely,
+# which is why resolve_data_dir() checks for pyproject.toml before using it.
 project_root = Path(__file__).resolve().parents[2]
+
+
+def resolve_data_dir(environ: Mapping[str, str] | None = None) -> Path:
+    """Decide which directory holds the database.
+
+    Args:
+        environ: The environment to read; defaults to ``os.environ``. Passed explicitly by the
+            tests so they never depend on, or change, the real environment.
+
+    Returns:
+        ``TASKPILOT_DATA_DIR`` if it is set and not blank (``~`` is expanded and a relative path
+        is made absolute against the current directory); otherwise ``<project root>/data`` in a
+        source checkout; otherwise ``./data`` for an installed package.
+    """
+    env = os.environ if environ is None else environ
+    override = env.get(DATA_DIR_ENV, "").strip()
+    if override:
+        return Path(override).expanduser().resolve()
+    # pyproject.toml next to src/ means "source checkout": keep the developer-friendly default.
+    if (project_root / "pyproject.toml").is_file():
+        return project_root / "data"
+    return Path.cwd() / "data"
+
+
 # Module-level on purpose: the tests point these two names at a temporary directory.
-data_dir = project_root / "data"
+data_dir = resolve_data_dir()
 db_path = data_dir / "tasks.db"
 
 

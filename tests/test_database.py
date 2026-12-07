@@ -4,10 +4,12 @@ Every test redirects the module at a temporary database (the ``db`` fixture in `
 so the real ``data/tasks.db`` is never read or modified.
 """
 
+import importlib.util
 import sqlite3
 from collections.abc import Callable
 from functools import partial
 from pathlib import Path
+from types import ModuleType
 
 import pytest
 
@@ -139,7 +141,7 @@ def test_connections_are_closed_even_when_the_query_fails(db: Path) -> None:
 def test_module_paths_point_at_data_tasks_db_in_the_project_root() -> None:
     """Without the ``db`` fixture, the module must target <project root>/data/tasks.db."""
     assert (database.project_root / "pyproject.toml").is_file()
-    assert database.data_dir == database.project_root / "data"
+    assert database.resolve_data_dir({}) == database.project_root / "data"
     assert database.db_path == database.data_dir / "tasks.db"
 
 
@@ -305,3 +307,137 @@ def test_read_and_update_close_their_connection_when_the_query_fails(
 
     db.unlink()  # raises PermissionError on Windows if the connection leaked
     assert not db.exists()
+
+
+# ------------------------------------------------------------------ data directory location
+
+ENV = database.DATA_DIR_ENV
+
+
+def _fresh_copy_of_the_module() -> ModuleType:
+    """Import database.py again under another name, so import-time code runs a second time.
+
+    The real module (and the other tests' monkeypatching of it) is left untouched.
+    """
+    path = database.__file__
+    assert path is not None
+    spec = importlib.util.spec_from_file_location("taskpilot_database_fresh", path)
+    assert spec is not None
+    assert spec.loader is not None
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+def test_the_environment_variable_is_called_taskpilot_data_dir() -> None:
+    assert database.DATA_DIR_ENV == "TASKPILOT_DATA_DIR"
+
+
+def test_a_source_checkout_defaults_to_data_in_the_project_root() -> None:
+    assert database.resolve_data_dir({}) == database.project_root / "data"
+
+
+def test_the_environment_variable_overrides_the_location(tmp_path: Path) -> None:
+    target = tmp_path / "custom-data"
+
+    assert database.resolve_data_dir({ENV: str(target)}) == target.resolve()
+
+
+@pytest.mark.parametrize("blank", ["", " ", "   ", "	"])
+def test_a_blank_environment_variable_is_ignored(blank: str) -> None:
+    assert database.resolve_data_dir({ENV: blank}) == database.project_root / "data"
+
+
+def test_surrounding_whitespace_in_the_variable_is_stripped(tmp_path: Path) -> None:
+    target = tmp_path / "padded"
+
+    assert database.resolve_data_dir({ENV: f"  {target}  "}) == target.resolve()
+
+
+def test_a_relative_path_is_resolved_against_the_current_directory(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.chdir(tmp_path)
+
+    result = database.resolve_data_dir({ENV: "relative/data"})
+
+    assert result.is_absolute()
+    assert result == (tmp_path / "relative" / "data").resolve()
+
+
+def test_a_leading_tilde_is_expanded_to_the_home_directory(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setenv("HOME", str(tmp_path))  # POSIX
+    monkeypatch.setenv("USERPROFILE", str(tmp_path))  # Windows
+
+    assert database.resolve_data_dir({ENV: "~/tasks"}) == (tmp_path / "tasks").resolve()
+
+
+def test_an_installed_package_falls_back_to_data_in_the_current_directory(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """No pyproject.toml beside the package means it was installed, not checked out."""
+    site_packages_parent = tmp_path / "lib" / "python3.12"
+    site_packages_parent.mkdir(parents=True)
+    workdir = tmp_path / "workdir"
+    workdir.mkdir()
+    monkeypatch.setattr(database, "project_root", site_packages_parent)
+    monkeypatch.chdir(workdir)
+
+    assert database.resolve_data_dir({}) == Path.cwd() / "data"
+
+
+def test_the_environment_variable_wins_over_the_installed_fallback(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(database, "project_root", tmp_path)  # no pyproject.toml here
+    target = tmp_path / "volume"
+
+    assert database.resolve_data_dir({ENV: str(target)}) == target.resolve()
+
+
+def test_without_an_argument_the_real_environment_is_read(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setenv(ENV, str(tmp_path / "from-os-environ"))
+    assert database.resolve_data_dir() == (tmp_path / "from-os-environ").resolve()
+
+    monkeypatch.delenv(ENV)
+    assert database.resolve_data_dir() == database.project_root / "data"
+
+
+def test_the_module_honours_the_variable_when_it_is_imported(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    target = tmp_path / "imported-with-env"
+    monkeypatch.setenv(ENV, str(target))
+
+    fresh = _fresh_copy_of_the_module()
+
+    assert fresh.data_dir == target.resolve()
+    assert fresh.db_path == target.resolve() / "tasks.db"
+
+
+def test_the_module_defaults_to_the_checkout_data_directory_without_the_variable(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.delenv(ENV, raising=False)
+
+    fresh = _fresh_copy_of_the_module()
+
+    assert fresh.data_dir == fresh.project_root / "data"
+
+
+def test_init_db_creates_the_database_in_the_configured_directory(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    target = tmp_path / "mounted" / "volume"
+    monkeypatch.setenv(ENV, str(target))
+    fresh = _fresh_copy_of_the_module()
+
+    fresh.init_db()
+    fresh.save_task(_task("1"))
+
+    assert (target / "tasks.db").is_file()
+    assert fresh.get_all_tasks() == [_task("1")]
