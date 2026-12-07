@@ -16,11 +16,9 @@ is the [`Dockerfile`](../Dockerfile).
 
 ## Read this first
 
-The image's default command (`ENTRYPOINT ["taskpilot-mcp"]`) is the **placeholder** console script,
-which prints a greeting and exits. To run the **server** in a container you override the
-entrypoint, as shown in [Run it](#run-it). Making the image start the server by default depends on
-turning the console script into a real command; it is on the
-[roadmap](limitations-and-roadmap.md#roadmap).
+The image's entrypoint is the `taskpilot-mcp` command (see [Run it](#run-it)). With no arguments it
+only prints its help and exits, so **to run the server you pass `serve`**. Starting the server by
+default is on the [roadmap](limitations-and-roadmap.md#roadmap).
 
 ## What the image is
 
@@ -52,28 +50,24 @@ docker build -t taskpilot-mcp \
 
 ## Run it
 
-The default command (what CI smoke-tests):
+With no arguments the container prints the command's help (what CI smoke-tests):
 
 ```bash
 docker run --rm taskpilot-mcp
-# Hello from taskpilot-mcp!
+# usage: taskpilot-mcp [-h] [--version] COMMAND ...
 ```
 
 The **server** in a container:
 
 ```bash
-docker run --rm -p 8000:8000 \
-  -e FASTMCP_HOST=0.0.0.0 \
-  -v taskpilot-data:/data \
-  --entrypoint python taskpilot-mcp -m taskpilot_mcp.server
+docker run --rm -p 8000:8000   -v taskpilot-data:/data   taskpilot-mcp serve --host 0.0.0.0
 ```
 
 What each part does:
 
 | Part | Why |
 | --- | --- |
-| `--entrypoint python ... -m taskpilot_mcp.server` | Replaces the placeholder with the server |
-| `-e FASTMCP_HOST=0.0.0.0` | The server binds to `127.0.0.1` by default, which inside a container is unreachable from outside. This makes it listen on all of the container's interfaces |
+| `serve --host 0.0.0.0` | Runs the server. It listens on `127.0.0.1` by default, which inside a container is unreachable from outside; `--host 0.0.0.0` makes it listen on all of the container's interfaces (`-e TASKPILOT_HOST=0.0.0.0` does the same) |
 | `-p 8000:8000` | Publishes the port. Use `-p 127.0.0.1:8000:8000` to expose it **only** to your own machine |
 | `-v taskpilot-data:/data` | Keeps tasks between runs ([below](#persisting-tasks)) |
 
@@ -84,8 +78,8 @@ Then connect a client to `http://127.0.0.1:8000/mcp` as usual.
 > `127.0.0.1:` prefix unless you have put something in front of it. See [Security](security.md).
 
 > **Not covered by CI.** CI builds the image, runs the default command and checks that the user is
-> not root. The server-in-a-container recipe above follows from how FastMCP reads `FASTMCP_HOST`
-> but is not exercised by an automated test. If it does not work for you, please open an issue.
+> not root. The server-in-a-container recipe above is not exercised by an automated test. If it
+> does not work for you, please open an issue.
 
 ## Persisting tasks
 

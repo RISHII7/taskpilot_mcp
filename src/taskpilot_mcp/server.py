@@ -6,10 +6,10 @@ Publishes three task tools over MCP, backed by the SQLite layer in :mod:`taskpil
 * ``list_tasks``: return every stored task.
 * ``update_task_status``: change the status of one task.
 
-Run it with ``uv run python src/taskpilot_mcp/server.py``; it serves streamable HTTP at
-``http://127.0.0.1:8000/mcp`` unless ``TASKPILOT_HOST`` or ``TASKPILOT_PORT`` say otherwise (see
-:mod:`taskpilot_mcp.config`). The tool list is read once at start-up, so restart the server
-after adding or renaming a tool.
+Run it with ``taskpilot-mcp serve`` (or ``uv run python src/taskpilot_mcp/server.py``); it serves
+streamable HTTP at ``http://127.0.0.1:8000/mcp`` unless ``TASKPILOT_HOST`` or ``TASKPILOT_PORT``
+say otherwise (see :mod:`taskpilot_mcp.config`). The tool list is read once at start-up, so
+restart the server after adding or renaming a tool.
 
 On start-up the server creates the ``data/`` directory and the ``tasks`` table if they are
 missing, so a fresh checkout works without any manual set-up.
@@ -101,7 +101,22 @@ def update_task_status(
     return update_task_status_in_db(task_id, status)
 
 
+def run(host: str | None = None, port: int | None = None) -> None:
+    """Serve the tools over streamable HTTP until the process is stopped.
+
+    Args:
+        host: Interface to listen on; defaults to :func:`taskpilot_mcp.config.resolve_host`.
+        port: Port to listen on; defaults to :func:`taskpilot_mcp.config.resolve_port`.
+
+    The defaults come from the environment (``http://127.0.0.1:8000/mcp`` when nothing is set),
+    and the clients read the same variables, so both sides stay in step.
+    """
+    mcp.run(
+        transport="http",
+        host=config.resolve_host() if host is None else host,
+        port=config.resolve_port() if port is None else port,
+    )
+
+
 if __name__ == "__main__":
-    # Streamable HTTP transport. The address comes from the environment (default
-    # http://127.0.0.1:8000/mcp); the clients read the same variables, so they stay in step.
-    mcp.run(transport="http", host=config.resolve_host(), port=config.resolve_port())
+    run()

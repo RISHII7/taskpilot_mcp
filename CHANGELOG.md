@@ -12,6 +12,12 @@ project adheres to [Semantic Versioning 2.0.0](https://semver.org/spec/v2.0.0.ht
 
 ### Added
 
+- **The `taskpilot-mcp` command**: `serve` (with `--host` and `--port`), `chat` and `tasks`,
+  plus `--version` and `python -m taskpilot_mcp`, replace the placeholder console script. `tasks`
+  prints the task table through the server, with no model and no API key. Errors end as one
+  `taskpilot-mcp: error:` line with an exit code (`1` could not do the work, `2` bad option or
+  setting). The CI package check now starts the real server from the installed wheel and reads it
+  back with `tasks`. ([#45], [#49])
 - **Configurable server address**: `TASKPILOT_HOST` and `TASKPILOT_PORT` set where the server
   listens, and `TASKPILOT_URL` (or the same two variables) sets where the demo client and the
   agent chat connect, through the new `taskpilot_mcp.config` module. Defaults are unchanged
@@ -173,6 +179,8 @@ project adheres to [Semantic Versioning 2.0.0](https://semver.org/spec/v2.0.0.ht
 [Unreleased]: https://github.com/RISHII7/taskpilot_mcp/compare/v0.1.1...dev
 [0.1.1]: https://github.com/RISHII7/taskpilot_mcp/releases/tag/v0.1.1
 [0.1.0]: https://github.com/RISHII7/taskpilot_mcp/releases/tag/v0.1.0
+[#45]: https://github.com/RISHII7/taskpilot_mcp/issues/45
+[#49]: https://github.com/RISHII7/taskpilot_mcp/pull/49
 [#47]: https://github.com/RISHII7/taskpilot_mcp/issues/47
 [#48]: https://github.com/RISHII7/taskpilot_mcp/pull/48
 [#43]: https://github.com/RISHII7/taskpilot_mcp/issues/43

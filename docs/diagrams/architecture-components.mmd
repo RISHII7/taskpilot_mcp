@@ -1,18 +1,24 @@
 flowchart LR
     subgraph pkg["Package taskpilot_mcp"]
         init["__init__.py"]
+        cli["cli.py"]
         cfg["config.py"]
         srv["server.py"]
         db["database.py"]
-        cli["client.py"]
+        dem["client.py"]
         lc["langchain_client.py"]
         ui["ui.py"]
     end
+    cli --> cfg
+    cli --> ui
+    cli --> srv
+    cli --> lc
     srv --> db
     srv --> cfg
-    cli --> cfg
+    dem --> cfg
     lc --> cfg
     lc --> db
     lc --> ui
-    cli -.->|"MCP over HTTP"| srv
+    dem -.->|"MCP over HTTP"| srv
     lc -.->|"MCP over HTTP"| srv
+    cli -.->|"MCP over HTTP (tasks)"| srv

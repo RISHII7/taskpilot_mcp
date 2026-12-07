@@ -84,10 +84,22 @@ def resolve_port(environ: Mapping[str, str] | None = None) -> int:
     """
     env = os.environ if environ is None else environ
     text = _read(env, PORT_ENV)
-    if not text:
-        return DEFAULT_PORT
+    return parse_port(text, PORT_ENV) if text else DEFAULT_PORT
+
+
+def parse_port(text: str, source: str = PORT_ENV) -> int:
+    """Turn text into a port number.
+
+    Args:
+        text: The text to read, for example ``"8000"``.
+        source: What to call the value in the error message (a variable or an option name).
+
+    Raises:
+        ConfigError: If the text is not a whole number from 1 to 65535.
+    """
+    text = text.strip()
     if not text.isdecimal() or not 1 <= int(text) <= 65535:
-        raise ConfigError(f"{PORT_ENV} must be a whole number from 1 to 65535, got {text!r}.")
+        raise ConfigError(f"{source} must be a whole number from 1 to 65535, got {text!r}.")
     return int(text)
 
 

@@ -88,6 +88,16 @@ def test_a_config_error_is_a_value_error() -> None:
     assert issubclass(config.ConfigError, ValueError)
 
 
+@pytest.mark.parametrize(("text", "expected"), [("8000", 8000), (" 9 ", 9)])
+def test_parse_port_reads_plain_text(text: str, expected: int) -> None:
+    assert config.parse_port(text) == expected
+
+
+def test_parse_port_names_what_it_was_reading_in_the_error() -> None:
+    with pytest.raises(config.ConfigError, match="--port must be a whole number"):
+        config.parse_port("nope", "--port")
+
+
 # ----------------------------------------------------------------------------------------- url
 
 

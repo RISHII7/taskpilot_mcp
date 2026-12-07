@@ -36,7 +36,7 @@ plain language.
 | **Demo client** | A plain FastMCP client that walks through every tool | [`client.py`](src/taskpilot_mcp/client.py) |
 | **Agent chat** | A LangChain agent (with conversation memory) that lets a free NVIDIA model call the tools | [`langchain_client.py`](src/taskpilot_mcp/langchain_client.py) |
 | **Terminal UI** | Banner, live tool-call lines, task tables, Markdown answers, slash commands, history | [`ui.py`](src/taskpilot_mcp/ui.py) |
-| **Engineering** | Strict typing, 369 tests at 100% coverage, a multi-OS CI matrix, security scanning, a tag-driven release pipeline | [docs](docs/ci-cd.md) |
+| **Engineering** | Strict typing, 402 tests at 100% coverage, a multi-OS CI matrix, security scanning, a tag-driven release pipeline | [docs](docs/ci-cd.md) |
 
 ## See it work
 
@@ -89,16 +89,20 @@ cp .env.example .env                      # then put NVIDIA_API_KEY=nvapi-... in
 Run the server in one terminal. It creates the database on first start:
 
 ```bash
-uv run python src/taskpilot_mcp/server.py
-# serves http://127.0.0.1:8000/mcp (TASKPILOT_PORT changes the port)
+uv run taskpilot-mcp serve
+# serves http://127.0.0.1:8000/mcp (--port or TASKPILOT_PORT changes the port)
 ```
 
 Then, in a second terminal, pick one:
 
 ```bash
-uv run python src/taskpilot_mcp/client.py            # demo client: no API key needed
-uv run python src/taskpilot_mcp/langchain_client.py  # the AI chat: needs NVIDIA_API_KEY
+uv run taskpilot-mcp chat      # the AI chat: needs NVIDIA_API_KEY
+uv run taskpilot-mcp tasks     # print the task table: no key, no model
+uv run python src/taskpilot_mcp/client.py   # the scripted demo client: no key needed
 ```
+
+`taskpilot-mcp --help` lists the commands. The scripts in `src/taskpilot_mcp/` still run directly,
+and `python -m taskpilot_mcp serve` is the same command.
 
 Try these in the chat: `add a high priority task to record the MCP tutorial`, `what is on my
 list?`, `mark the tutorial task as done`, or the commands `/tasks`, `/clear`, `/help`, `q`.
@@ -146,7 +150,9 @@ in the repository root: [CONTRIBUTING](CONTRIBUTING.md), [SECURITY](SECURITY.md)
 ```text
 taskpilot_mcp/
 ├── src/taskpilot_mcp/
-│   ├── __init__.py            console-script entry point (a placeholder for now)
+│   ├── cli.py                 the `taskpilot-mcp` command: serve, chat, tasks
+│   ├── __main__.py            `python -m taskpilot_mcp`
+│   ├── __init__.py            package docstring
 │   ├── server.py              FastMCP server and the three tools
 │   ├── database.py            SQLite storage and data-directory resolution
 │   ├── config.py              server address and client URL from the environment
@@ -154,7 +160,7 @@ taskpilot_mcp/
 │   ├── langchain_client.py    LangChain agent and the chat loop
 │   ├── ui.py                  terminal rendering and input
 │   └── py.typed               PEP 561 marker: the package ships its type hints
-├── tests/                     369 tests (pytest, asyncio, 100% coverage)
+├── tests/                     402 tests (pytest, asyncio, 100% coverage)
 ├── docs/                      the documentation set
 ├── .github/                   workflows, issue and PR templates, release tooling
 ├── .mcp.json                  project MCP config for Claude Code and other clients
@@ -180,7 +186,7 @@ taskpilot_mcp/
 ## Quality bar
 
 - **Types:** `mypy --strict` over source and tests.
-- **Tests:** 369 tests, 100% line and branch coverage (the enforced floor is 80%), warnings are
+- **Tests:** 402 tests, 100% line and branch coverage (the enforced floor is 80%), warnings are
   errors. The real agent loop and the real tools run in tests with a scripted stand-in for the
   model, so the suite needs no key and no network.
 - **Matrix:** Python 3.12 and 3.13 on Linux, macOS and Windows.
@@ -193,8 +199,6 @@ TaskPilot MCP is at **v0.1.0 (alpha)**. The server, storage, demo client and age
 are tested. Some things are deliberately not built yet; the honest list is in
 [Limitations and roadmap](docs/limitations-and-roadmap.md). The ones to know before you start:
 
-- The installed `taskpilot-mcp` console command is still a placeholder that prints a greeting.
-  Start the server with `python src/taskpilot_mcp/server.py` (or `python -m taskpilot_mcp.server`).
 - The server has no authentication and listens on `127.0.0.1:8000` by default (`TASKPILOT_HOST` and
   `TASKPILOT_PORT` change that). It is a local tool, not a network service.
 - The package is not on PyPI yet; install from a clone.

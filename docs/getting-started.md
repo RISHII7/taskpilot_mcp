@@ -76,13 +76,14 @@ The free tier is rate limited (about 40 requests per minute). See [Agent chat](a
 In the first terminal:
 
 ```bash
-uv run python src/taskpilot_mcp/server.py
+uv run taskpilot-mcp serve
 ```
 
-FastMCP prints a banner and then serves **streamable HTTP at `http://127.0.0.1:8000/mcp`**. On
+(`uv run python src/taskpilot_mcp/server.py` does the same thing.) FastMCP prints a banner and then serves **streamable HTTP at `http://127.0.0.1:8000/mcp`**. On
 start-up the server creates the `data/` directory and the `tasks` table if they are missing, so
-there is nothing to set up by hand. Leave this terminal running. (To use another port, set
-`TASKPILOT_PORT` for the server and for the client; see [Configuration](configuration.md#taskpilot_port).)
+there is nothing to set up by hand. Leave this terminal running. To use another port, pass
+`--port` to the server, and set `TASKPILOT_PORT` for the client and the chat; see
+[Configuration](configuration.md#taskpilot_port).
 
 > **Restart after code changes.** The server reads its tool list once at start-up. If you edit a
 > tool, stop the server (Ctrl+C) and start it again. A client reporting `Unknown tool` almost
@@ -97,7 +98,7 @@ Open a second terminal in the same directory and choose one.
 ### Option A: the agent chat (needs the NVIDIA key)
 
 ```bash
-uv run python src/taskpilot_mcp/langchain_client.py
+uv run taskpilot-mcp chat
 ```
 
 You get a banner with the model and the tools. Type in plain language:
@@ -115,11 +116,14 @@ appears as a table, and the answer is shown in a panel. The commands are `/tasks
 `/help` and `/quit`; `q`, `exit` and Ctrl+D also leave. Everything about the chat is in
 [Agent chat](agent-chat.md).
 
-### Option B: the demo client (no key needed)
+### Option B: the task table and the demo client (no key needed)
 
 ```bash
-uv run python src/taskpilot_mcp/client.py
+uv run taskpilot-mcp tasks               # print the tasks and exit
+uv run python src/taskpilot_mcp/client.py   # a scripted tour of every tool
 ```
+
+`tasks` is the quick check that the server is up. The demo client:
 
 It lists the tools, lists the tasks, creates a task called "Record MCP Tutorial", lists again,
 moves that task to `in_progress` and lists a last time. A healthy run prints the three tool names
@@ -159,6 +163,7 @@ Start the server (step 4), then open the project in Claude Code. It offers to en
 
 | Check | Expected |
 | --- | --- |
+| `uv run taskpilot-mcp tasks` | A table of your tasks, or `No tasks yet.`; an error line means the server is not running |
 | `uv run python src/taskpilot_mcp/client.py` | Prints the three tool names, then task data; ends without an error |
 | Chat command `/tasks` | A table of your tasks, or `No tasks yet.` |
 | `data/tasks.db` exists | The server created it on first start |
@@ -172,13 +177,12 @@ uv sync --all-groups
 uv run pytest
 ```
 
-369 tests run in a few seconds and need no key and no network. They use a temporary database, so
+402 tests run in a few seconds and need no key and no network. They use a temporary database, so
 your real tasks are never touched. See [Testing](testing.md).
 
 ## Optional: Docker
 
-The repository builds a small non-root image. Note that the image's default command is still the
-placeholder, so running the server in a container needs a few extra flags; see [Docker](docker.md).
+The repository builds a small non-root image; see [Docker](docker.md).
 
 ## Windows notes
 
