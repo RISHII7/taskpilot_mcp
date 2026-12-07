@@ -54,6 +54,21 @@ def save_task(task: dict[str, str]) -> None:
         conn.close()
 
 
+def get_all_tasks() -> list[dict[str, str]]:
+
+    conn = sqlite3.connect(db_path)
+    conn.row_factory = sqlite3.Row
+
+    cur = conn.cursor()
+    try:
+        cur.execute("SELECT * FROM tasks;")
+        rows = cur.fetchall()
+    finally:
+        conn.close()
+
+    return [dict(row) for row in rows]
+
+
 def update_task_status_in_db(task_id: str, status: str) -> dict[str, str]:
     conn = sqlite3.connect(db_path)
     conn.row_factory = sqlite3.Row
@@ -82,30 +97,14 @@ def update_task_status_in_db(task_id: str, status: str) -> dict[str, str]:
     return dict(record)
 
 
-def get_all_tasks() -> list[dict[str, str]]:
-
-    conn = sqlite3.connect(db_path)
-    conn.row_factory = sqlite3.Row
-
-    cur = conn.cursor()
-    try:
-        cur.execute("SELECT * FROM tasks;")
-        rows = cur.fetchall()
-    finally:
-        conn.close()
-
-    return [dict(row) for row in rows]
-
-
 if __name__ == "__main__":
-    save_task(
-        {
-            "task_id": "2",
-            "title": "Testing Again",
-            "description": "testing Again",
-            "priority": "medium",
-            "status": "progress",
-        }
+    # Manual smoke run against the real database (excluded from coverage and from the tests).
+    print("TEST 1: Existing task")  # noqa: T201
+    print(  # noqa: T201
+        update_task_status_in_db(task_id="26f5a22e-4944-470d-9cbc-06c75a5227a1", status="done")
     )
-    update_task_status_in_db(task_id="1", status="done")
-    print(get_all_tasks())  # noqa: T201 - manual smoke run only
+
+    print("TEST 2: Nonexistent task")  # noqa: T201
+    print(  # noqa: T201
+        update_task_status_in_db(task_id="26f5a22e-4944-470d-9cbc-06c75a5227a2", status="done")
+    )
