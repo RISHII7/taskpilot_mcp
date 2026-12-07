@@ -10,6 +10,12 @@ project adheres to [Semantic Versioning 2.0.0](https://semver.org/spec/v2.0.0.ht
 
 ## [Unreleased]
 
+### Changed
+
+- **macOS is tested on Python 3.13 only** (five test jobs instead of six). The macOS runner pool
+  is often backed up and the required `CI success` check waits for every job; Python 3.12 is
+  still tested on Linux and Windows. ([#56], [#57])
+
 ## [0.2.0] - 2026-12-07
 
 > **A usable command line.** `taskpilot-mcp serve`, `chat` and `tasks` replace the placeholder
@@ -196,6 +202,8 @@ project adheres to [Semantic Versioning 2.0.0](https://semver.org/spec/v2.0.0.ht
 [0.1.1]: https://github.com/RISHII7/taskpilot_mcp/releases/tag/v0.1.1
 [0.1.0]: https://github.com/RISHII7/taskpilot_mcp/releases/tag/v0.1.0
 [#46]: https://github.com/RISHII7/taskpilot_mcp/issues/46
+[#57]: https://github.com/RISHII7/taskpilot_mcp/pull/57
+[#56]: https://github.com/RISHII7/taskpilot_mcp/issues/56
 [#50]: https://github.com/RISHII7/taskpilot_mcp/pull/50
 [#45]: https://github.com/RISHII7/taskpilot_mcp/issues/45
 [#49]: https://github.com/RISHII7/taskpilot_mcp/pull/49
