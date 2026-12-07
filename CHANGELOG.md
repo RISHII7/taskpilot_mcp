@@ -38,6 +38,9 @@ project adheres to [Semantic Versioning 2.0.0](https://semver.org/spec/v2.0.0.ht
   - `update_task_status_in_db()`: updates a status and returns the record, or an error
     dictionary for an unknown id.
   - `get_all_tasks()`: returns every task as a dictionary.
+  - **Data directory**: set `TASKPILOT_DATA_DIR` to choose where `tasks.db` is stored (`~` and
+    relative paths work; blank is ignored). Without it, a source checkout keeps using
+    `<project root>/data` and an installed package uses `./data`. ([#23], [#24])
 - **Project scaffold**: `src`-layout package `taskpilot-mcp` for Python 3.12+, managed with
   [uv](https://docs.astral.sh/uv/).
   - Committed `uv.lock`, a `taskpilot-mcp` console script and a `.env.example` template.
@@ -72,11 +75,18 @@ project adheres to [Semantic Versioning 2.0.0](https://semver.org/spec/v2.0.0.ht
 
 ### Changed
 
+- The Docker image now stores tasks in a `/data` volume (owned by the non-root user, with
+  `TASKPILOT_DATA_DIR=/data`), so they survive container restarts. ([#23], [#24])
 - `taskpilot_mcp.database`: functions reordered (`get_all_tasks()` before
   `update_task_status_in_db()`), the manual smoke run now checks an existing and an unknown
   id, and every function is documented. Behaviour is unchanged. ([#19], [#20])
 - `.gitignore` now excludes the local `data/` directory and SQLite files (`*.db`, `*.sqlite`,
   `*.sqlite3`), so the runtime task database is never committed. ([#17], [#18])
+
+### Fixed
+
+- The database no longer lands in the Python installation or the image's virtualenv when the
+  project is installed as a package or run in Docker. ([#23], [#24])
 
 ### Security
 
@@ -97,3 +107,5 @@ project adheres to [Semantic Versioning 2.0.0](https://semver.org/spec/v2.0.0.ht
 [#20]: https://github.com/RISHII7/taskpilot_mcp/pull/20
 [#21]: https://github.com/RISHII7/taskpilot_mcp/issues/21
 [#22]: https://github.com/RISHII7/taskpilot_mcp/pull/22
+[#23]: https://github.com/RISHII7/taskpilot_mcp/issues/23
+[#24]: https://github.com/RISHII7/taskpilot_mcp/pull/24
