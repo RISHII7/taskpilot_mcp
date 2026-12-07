@@ -27,6 +27,9 @@ dependencies = [
     "uuid>=1.30",
     "asyncio>=4.0.0",
     "fastmcp>=4.2.7",
+    "langchain-nvidia-ai-endpoints>=1.5.0",
+    "rich>=15.0.0",
+    "prompt-toolkit>=3.0.50",
 ]
 
 [project.urls]
@@ -110,4 +113,9 @@ branch = true
 show_missing = true
 fail_under = 80
 skip_covered = true
-exclude_also = ["if TYPE_CHECKING:", "raise NotImplementedError", '^\s*\.\.\.$']
+exclude_also = [
+    "if TYPE_CHECKING:",
+    "raise NotImplementedError",
+    '^\s*\.\.\.$',
+    'if __name__ == .__main__.:',
+]

@@ -5,54 +5,154 @@ All notable changes to **TaskPilot MCP** are documented in this file.
 The format is based on [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/), and this
 project adheres to [Semantic Versioning 2.0.0](https://semver.org/spec/v2.0.0.html).
 
-How to maintain this file: add your entry under **Unreleased** in the right subsection
-(`Added`, `Changed`, `Deprecated`, `Removed`, `Fixed`, `Security`) in the same pull request as
-the change. Write for users, link the PR or issue, and flag anything breaking. At release time
-the maintainer moves the entries into a dated version section. See
-[CONTRIBUTING.md](CONTRIBUTING.md#changelog).
+> **Contributing an entry?** Add it under **Unreleased**, in the same PR as the change. See
+> [CONTRIBUTING.md](CONTRIBUTING.md#changelog) for the style guide.
 
 ## [Unreleased]
 
-The repository foundation. No runtime features have shipped yet; the package is still the
-`uv init` scaffold with a placeholder entry point.
+## [0.1.0] - 2026-12-07
+
+> **First release.** Repository foundation, task storage, a working MCP server with a demo
+> client, and a LangChain agent chat with a terminal UI that drives the tools with a free NVIDIA
+> model. The `taskpilot-mcp` console script is still a placeholder.
 
 ### Added
 
-- **Project scaffold**: `src`-layout Python package `taskpilot-mcp` (Python ≥ 3.12) managed with
-  [uv](https://docs.astral.sh/uv/), a committed `uv.lock`, a `taskpilot-mcp` console script, and
-  a `.env.example` template. Runtime dependencies: `fastmcp`, `langchain[mcp]`,
-  `langchain-openai`, `dotenv`, `uuid`, `asyncio`.
+- **Project MCP config**: `.mcp.json` registers the local server (`http://127.0.0.1:8000/mcp`)
+  for MCP-aware tools such as Claude Code, so a fresh clone can connect without set-up.
+  ([#29], [#30])
+- **Terminal UI for the agent chat**: `taskpilot_mcp.ui`, built on `rich` and `prompt_toolkit`.
+  ([#27], [#28])
+  - A welcome banner (model, tools, how to get help), a spinner while the model works, and every
+    tool call shown as it happens (`-> update_task_status(task_id='...', status='done')`).
+  - Task lists appear as a table with a colour per status; the answer is rendered as Markdown
+    in a panel; errors are shown in a panel and the chat carries on, with a hint for rate limits.
+  - Slash commands: `/tasks` (straight from the database, no model call), `/clear` (a new
+    conversation), `/help`, `/quit`. `q`, `exit` and Ctrl+D still leave the chat.
+  - On a real terminal the prompt keeps arrow-key history across sessions (in the data
+    directory), suggests earlier lines and completes the slash commands. Pipes and redirects
+    fall back to plain input, and boxes degrade to ASCII on a console that cannot draw them.
+  - Text from the model, the user or the database is never parsed as markup, so a task titled
+    `[red]oops[/red]` prints as typed.
+  - 108 new tests for the renderers and input handling, plus chat-flow tests for every command
+    and for the failure paths.
+- **AI agent client**: `taskpilot_mcp.langchain_client`, a LangChain agent that loads the MCP
+  server's tools and lets a free NVIDIA-hosted model call them (default
+  `nvidia/nemotron-3-ultra-550b-a55b`). ([#25], [#26])
+  - Two flows: `main()` moves one task to `in_progress` and verifies it; `main2()` is an
+    interactive chat with conversation memory.
+  - Configured with `NVIDIA_API_KEY` (a free key from build.nvidia.com, kept in the git-ignored
+    `.env`) and an optional `NVIDIA_MODEL`. A missing key fails immediately with a clear message.
+  - Printing the model's answer no longer crashes on a console that cannot encode a symbol such
+    as a check mark.
+  - Tests run the real agent loop and tools in memory with a scripted model, so they need no key
+    and no network.
+- **MCP server**: `taskpilot_mcp.server`, a FastMCP server (`MCP SERVER ACL`) served over
+  streamable HTTP at `http://127.0.0.1:8000/mcp`, exposing the storage layer as three tools.
+  ([#19], [#20])
+  - `create_task(title, priority="medium", description="")`: stores a task with a generated
+    UUID and the status `todo`, and returns it.
+  - `list_tasks()`: returns every stored task.
+  - `update_task_status(task_id, status)`: `status` is limited to `todo`, `in_progress` or
+    `done`; returns the updated task, or an error dictionary for an unknown id.
+  - Creates `data/` and the `tasks` table on start-up, so a fresh checkout works without manual
+    set-up; existing tasks are never touched. ([#21], [#22])
+- **Demo client**: `taskpilot_mcp.client`, which lists the tools, creates a task, then updates
+  *that* task using the id the server returned. An error reply to the update raises
+  `RuntimeError` instead of being ignored. ([#19], [#20])
+- **Server and client tests**: 45 and 29 tests that drive the real tools through FastMCP's
+  in-memory transport on a temporary database; shared fixtures in `tests/conftest.py`. The
+  database tests grew from 11 to 30. Total coverage stays at 100%. ([#19], [#20])
+- **Task storage**: SQLite persistence layer, `taskpilot_mcp.database`, on the standard-library
+  `sqlite3` (no new dependency). Tasks live in `data/tasks.db`. ([#17], [#18])
+  - `init_db()`: creates `data/` and the `tasks` table; safe to call repeatedly.
+  - `save_task()`: inserts a task; a duplicate `task_id` raises `sqlite3.IntegrityError`.
+  - `update_task_status_in_db()`: updates a status and returns the record, or an error
+    dictionary for an unknown id.
+  - `get_all_tasks()`: returns every task as a dictionary.
+  - **Data directory**: set `TASKPILOT_DATA_DIR` to choose where `tasks.db` is stored (`~` and
+    relative paths work; blank is ignored). Without it, a source checkout keeps using
+    `<project root>/data` and an installed package uses `./data`. ([#23], [#24])
+- **Project scaffold**: `src`-layout package `taskpilot-mcp` for Python 3.12+, managed with
+  [uv](https://docs.astral.sh/uv/).
+  - Committed `uv.lock`, a `taskpilot-mcp` console script and a `.env.example` template.
+  - Runtime dependencies: `fastmcp`, `langchain[mcp]`, `langchain-openai`, `dotenv`, `uuid`,
+    `asyncio`.
 - **Packaging metadata**: SPDX license (`Apache-2.0`), license files, keywords, classifiers,
-  project URLs, and a PEP 561 `py.typed` marker (#1).
-- **Developer tooling** (#1): Ruff for linting and formatting, strict mypy, pytest with
-  `pytest-asyncio` and branch coverage (80% floor), `pip-audit`, and a `pre-commit` configuration
-  (hygiene checks, Ruff, gitleaks, mypy, Conventional Commit message check, and a guard against
-  committing to `main` or `dev`).
-- **Continuous integration** (#2): lint and type-check; a test matrix over Python 3.12 and 3.13 on
-  Linux, macOS and Windows; package build and metadata verification with a clean-install smoke
-  test; Docker build and smoke test; and a single aggregate `CI success` status check.
-- **Container image** (#2): multi-stage, non-root (uid 10001) `Dockerfile` built from the locked
-  dependency set, with OCI image labels.
-- **Security automation** (#3): CodeQL for Python and GitHub Actions, dependency review,
-  daily `pip-audit`, `zizmor` workflow auditing, and OpenSSF Scorecard.
-- **Repository automation** (#3): Conventional Commit PR-title check, CHANGELOG-required check,
-  path-based PR labeler, label sync from `.github/labels.yml`, stale-issue handling, and grouped
-  weekly Dependabot updates for GitHub Actions, uv and Docker.
-- **Release pipeline** (#4): tag-driven workflow that verifies tag, version, changelog and branch;
-  builds distributions with a CycloneDX SBOM and signed provenance attestations; creates the
-  GitHub Release; publishes a multi-architecture image to GHCR; and publishes to PyPI through
-  trusted publishing (opt-in). Release logic is covered by unit tests.
+  project URLs and a PEP 561 `py.typed` marker. ([#1])
+- **Developer tooling**: Ruff (lint and format), strict mypy, pytest with `pytest-asyncio` and
+  branch coverage (80% floor), `pip-audit`. ([#1])
+  - `pre-commit` hooks: hygiene checks, Ruff, gitleaks, mypy, a Conventional Commit message
+    check, and a guard against committing directly to `main` or `dev`.
+- **Continuous integration**: lint and type-check; tests on Python 3.12 and 3.13 across Linux,
+  macOS and Windows; package build and clean-install check; Docker build and smoke test; one
+  aggregate `CI success` status check. ([#2])
+- **Container image**: multi-stage, non-root (uid 10001) `Dockerfile` built from the locked
+  dependencies, with OCI labels. ([#2])
+- **Security automation**: CodeQL (Python and GitHub Actions), dependency review, daily
+  `pip-audit`, `zizmor` workflow audit, OpenSSF Scorecard. ([#3])
+- **Repository automation**: Conventional Commit PR-title check, required changelog entry,
+  path-based PR labels, labels managed as code, stale-issue handling, and grouped weekly
+  Dependabot updates for GitHub Actions, uv and Docker. ([#3])
+- **Release pipeline**: tag-driven workflow. ([#4])
+  - Verifies the tag, `pyproject.toml` version, changelog section and branch.
+  - Builds distributions with a CycloneDX SBOM and signed provenance attestations.
+  - Creates the GitHub Release, publishes a multi-architecture image to GHCR, and publishes to
+    PyPI through trusted publishing (opt-in).
 - **Community health files**: [Code of Conduct](CODE_OF_CONDUCT.md) (Contributor Covenant 2.1),
   [contributing guide](CONTRIBUTING.md), [security policy](SECURITY.md),
-  [support guide](SUPPORT.md), [governance](GOVERNANCE.md), `CODEOWNERS`, issue forms
-  (bug, feature, documentation), a pull-request template, and `CITATION.cff`.
+  [support guide](SUPPORT.md), [governance](GOVERNANCE.md), `CODEOWNERS`, issue forms (bug,
+  feature, documentation), a pull-request template and `CITATION.cff`. ([#5])
 - **License**: [Apache License 2.0](LICENSE) with a [NOTICE](NOTICE) file.
+
+### Changed
+
+- The Docker image now stores tasks in a `/data` volume (owned by the non-root user, with
+  `TASKPILOT_DATA_DIR=/data`), so they survive container restarts. ([#23], [#24])
+- New runtime dependencies for the chat UI: `rich` (now declared directly; it was already
+  installed through LangChain) and `prompt-toolkit`. ([#27], [#28])
+- The interactive chat no longer sends a placeholder first message to the model; it waits for
+  your question and shows the banner first. ([#27], [#28])
+- New runtime dependency: `langchain-nvidia-ai-endpoints`. The agent uses NVIDIA instead of
+  OpenAI; `langchain-openai` stays installed. ([#25], [#26])
+- `taskpilot_mcp.database`: functions reordered (`get_all_tasks()` before
+  `update_task_status_in_db()`), the manual smoke run now checks an existing and an unknown
+  id, and every function is documented. Behaviour is unchanged. ([#19], [#20])
+- `.gitignore` now excludes the local `data/` directory and SQLite files (`*.db`, `*.sqlite`,
+  `*.sqlite3`), so the runtime task database is never committed. ([#17], [#18])
+
+### Fixed
+
+- The database no longer lands in the Python installation or the image's virtualenv when the
+  project is installed as a package or run in Docker. ([#23], [#24])
 
 ### Security
 
 - Secret scanning with push protection, Dependabot alerts and security updates, and private
   vulnerability reporting are enabled for the repository.
 - All third-party GitHub Actions are pinned to full commit SHAs, and every workflow declares
-  least-privilege `permissions`.
+  least-privilege `permissions`. ([#3])
 
-[Unreleased]: https://github.com/RISHII7/taskpilot_mcp/commits/dev
+[Unreleased]: https://github.com/RISHII7/taskpilot_mcp/compare/v0.1.0...dev
+[0.1.0]: https://github.com/RISHII7/taskpilot_mcp/releases/tag/v0.1.0
+[#32]: https://github.com/RISHII7/taskpilot_mcp/issues/32
+[#33]: https://github.com/RISHII7/taskpilot_mcp/pull/33
+[#1]: https://github.com/RISHII7/taskpilot_mcp/pull/1
+[#2]: https://github.com/RISHII7/taskpilot_mcp/pull/2
+[#3]: https://github.com/RISHII7/taskpilot_mcp/pull/3
+[#4]: https://github.com/RISHII7/taskpilot_mcp/pull/4
+[#5]: https://github.com/RISHII7/taskpilot_mcp/pull/5
+[#17]: https://github.com/RISHII7/taskpilot_mcp/issues/17
+[#18]: https://github.com/RISHII7/taskpilot_mcp/pull/18
+[#19]: https://github.com/RISHII7/taskpilot_mcp/issues/19
+[#20]: https://github.com/RISHII7/taskpilot_mcp/pull/20
+[#21]: https://github.com/RISHII7/taskpilot_mcp/issues/21
+[#22]: https://github.com/RISHII7/taskpilot_mcp/pull/22
+[#23]: https://github.com/RISHII7/taskpilot_mcp/issues/23
+[#24]: https://github.com/RISHII7/taskpilot_mcp/pull/24
+[#25]: https://github.com/RISHII7/taskpilot_mcp/issues/25
+[#26]: https://github.com/RISHII7/taskpilot_mcp/pull/26
+[#27]: https://github.com/RISHII7/taskpilot_mcp/issues/27
+[#28]: https://github.com/RISHII7/taskpilot_mcp/pull/28
+[#29]: https://github.com/RISHII7/taskpilot_mcp/issues/29
+[#30]: https://github.com/RISHII7/taskpilot_mcp/pull/30

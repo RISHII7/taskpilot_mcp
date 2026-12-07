@@ -31,3 +31,9 @@ Thumbs.db
 *.log
 .env.*
 !.env.example
+
+# Local runtime data (SQLite task database)
+data/
+*.db
+*.sqlite
+*.sqlite3
