@@ -3123,6 +3123,7 @@ dependencies = [
     { name = "langchain", extra = ["mcp"] },
     { name = "langchain-nvidia-ai-endpoints" },
     { name = "langchain-openai" },
+    { name = "rich" },
     { name = "uuid" },
 ]
 
@@ -3145,6 +3146,7 @@ requires-dist = [
     { name = "langchain", extras = ["mcp"], specifier = ">=1.5.2" },
     { name = "langchain-nvidia-ai-endpoints", specifier = ">=1.5.0" },
     { name = "langchain-openai", specifier = ">=1.8.7" },
+    { name = "rich", specifier = ">=15.0.0" },
     { name = "uuid", specifier = ">=1.30" },
 ]
 
