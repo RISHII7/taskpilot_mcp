@@ -10,6 +10,12 @@ project adheres to [Semantic Versioning 2.0.0](https://semver.org/spec/v2.0.0.ht
 
 ## [Unreleased]
 
+### Fixed
+
+- **Labeler path patterns** for `area: server`, `area: tools`, `area: agent` and `area: config` now
+  match the real modules (`server.py`, `database.py`, `client.py`, `langchain_client.py`, `ui.py`);
+  they matched files that do not exist, so those labels were never applied. ([#43], [#44])
+
 ## [0.1.1] - 2026-12-07
 
 > **Documentation and CI fixes.** The complete documentation set, and two CI fixes: Dependabot no
@@ -159,6 +165,8 @@ project adheres to [Semantic Versioning 2.0.0](https://semver.org/spec/v2.0.0.ht
 [Unreleased]: https://github.com/RISHII7/taskpilot_mcp/compare/v0.1.1...dev
 [0.1.1]: https://github.com/RISHII7/taskpilot_mcp/releases/tag/v0.1.1
 [0.1.0]: https://github.com/RISHII7/taskpilot_mcp/releases/tag/v0.1.0
+[#43]: https://github.com/RISHII7/taskpilot_mcp/issues/43
+[#44]: https://github.com/RISHII7/taskpilot_mcp/pull/44
 [#39]: https://github.com/RISHII7/taskpilot_mcp/issues/39
 [#40]: https://github.com/RISHII7/taskpilot_mcp/pull/40
 [#36]: https://github.com/RISHII7/taskpilot_mcp/issues/36
