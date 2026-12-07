@@ -12,6 +12,9 @@ project adheres to [Semantic Versioning 2.0.0](https://semver.org/spec/v2.0.0.ht
 
 ### Changed
 
+- **Labeler workflow uses `pull_request`** instead of `pull_request_target`, which GitHub has
+  blocked on public repositories without an Actions policy since 2026-12-02 (every run ended in
+  `startup_failure`). Forked and Dependabot PRs are skipped. ([#39], [#40])
 - **Dependabot ignores Python minor and major bumps of the Docker base image**, so the image
   only moves together with the CI matrix and the package classifiers. Dependabot's 3.12 to 3.15
   bump failed because the locked `orjson` has no Python 3.15 wheel. ([#36], [#37])
@@ -150,6 +153,8 @@ project adheres to [Semantic Versioning 2.0.0](https://semver.org/spec/v2.0.0.ht
 
 [Unreleased]: https://github.com/RISHII7/taskpilot_mcp/compare/v0.1.0...dev
 [0.1.0]: https://github.com/RISHII7/taskpilot_mcp/releases/tag/v0.1.0
+[#39]: https://github.com/RISHII7/taskpilot_mcp/issues/39
+[#40]: https://github.com/RISHII7/taskpilot_mcp/pull/40
 [#36]: https://github.com/RISHII7/taskpilot_mcp/issues/36
 [#37]: https://github.com/RISHII7/taskpilot_mcp/pull/37
 [#34]: https://github.com/RISHII7/taskpilot_mcp/issues/34
