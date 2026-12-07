@@ -10,11 +10,23 @@ project adheres to [Semantic Versioning 2.0.0](https://semver.org/spec/v2.0.0.ht
 
 ## [Unreleased]
 
-> **Status:** repository foundation, task storage, and a working MCP server with a demo client.
-> The AI agent layer has not shipped yet; the package entry point is still a placeholder.
+> **Status:** repository foundation, task storage, a working MCP server with a demo client, and
+> a LangChain agent that drives the tools with a free NVIDIA model. The package entry point is
+> still a placeholder.
 
 ### Added
 
+- **AI agent client**: `taskpilot_mcp.langchain_client`, a LangChain agent that loads the MCP
+  server's tools and lets a free NVIDIA-hosted model call them (default
+  `nvidia/nemotron-3-ultra-550b-a55b`). ([#25], [#26])
+  - Two flows: `main()` moves one task to `in_progress` and verifies it; `main2()` is an
+    interactive chat with conversation memory.
+  - Configured with `NVIDIA_API_KEY` (a free key from build.nvidia.com, kept in the git-ignored
+    `.env`) and an optional `NVIDIA_MODEL`. A missing key fails immediately with a clear message.
+  - Printing the model's answer no longer crashes on a console that cannot encode a symbol such
+    as a check mark.
+  - Tests run the real agent loop and tools in memory with a scripted model, so they need no key
+    and no network.
 - **MCP server**: `taskpilot_mcp.server`, a FastMCP server (`MCP SERVER ACL`) served over
   streamable HTTP at `http://127.0.0.1:8000/mcp`, exposing the storage layer as three tools.
   ([#19], [#20])
@@ -77,6 +89,8 @@ project adheres to [Semantic Versioning 2.0.0](https://semver.org/spec/v2.0.0.ht
 
 - The Docker image now stores tasks in a `/data` volume (owned by the non-root user, with
   `TASKPILOT_DATA_DIR=/data`), so they survive container restarts. ([#23], [#24])
+- New runtime dependency: `langchain-nvidia-ai-endpoints`. The agent uses NVIDIA instead of
+  OpenAI; `langchain-openai` stays installed. ([#25], [#26])
 - `taskpilot_mcp.database`: functions reordered (`get_all_tasks()` before
   `update_task_status_in_db()`), the manual smoke run now checks an existing and an unknown
   id, and every function is documented. Behaviour is unchanged. ([#19], [#20])
@@ -109,3 +123,5 @@ project adheres to [Semantic Versioning 2.0.0](https://semver.org/spec/v2.0.0.ht
 [#22]: https://github.com/RISHII7/taskpilot_mcp/pull/22
 [#23]: https://github.com/RISHII7/taskpilot_mcp/issues/23
 [#24]: https://github.com/RISHII7/taskpilot_mcp/pull/24
+[#25]: https://github.com/RISHII7/taskpilot_mcp/issues/25
+[#26]: https://github.com/RISHII7/taskpilot_mcp/pull/26
