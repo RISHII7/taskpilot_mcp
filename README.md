@@ -195,7 +195,7 @@ taskpilot_mcp/
 
 ## Status and limitations
 
-TaskPilot MCP is at **v0.1.0 (alpha)**. The server, storage, demo client and agent chat work and
+TaskPilot MCP is at **v0.2.0 (alpha)**. The server, storage, demo client and agent chat work and
 are tested. Some things are deliberately not built yet; the honest list is in
 [Limitations and roadmap](docs/limitations-and-roadmap.md). The ones to know before you start:
 
