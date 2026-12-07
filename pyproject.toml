@@ -1,6 +1,6 @@
 [project]
 name = "taskpilot-mcp"
-version = "0.1.1"
+version = "0.2.0"
 description = "TaskPilot MCP — a Model Context Protocol server for AI-driven task management."
 license = "Apache-2.0"
 license-files = ["LICENSE", "NOTICE"]
