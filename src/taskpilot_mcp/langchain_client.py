@@ -1,4 +1,7 @@
 import asyncio
+import io
+import os
+import sys
 from uuid import uuid4
 
 from dotenv import load_dotenv
@@ -6,25 +9,51 @@ from langchain.agents import create_agent
 from langchain.mcp import MCPAdapter
 from langchain.messages import HumanMessage
 from langchain_core.runnables import RunnableConfig
+from langchain_nvidia_ai_endpoints import ChatNVIDIA
 from langgraph.checkpoint.memory import InMemorySaver
 
 load_dotenv()
 
+DEFAULT_MODEL = "nvidia/nemotron-3-ultra-550b-a55b"
+SYSTEM_PROMPT = "you are a helpful task management assistant"
+
 mcp_adapter = MCPAdapter("http://127.0.0.1:8000/mcp")
 
 
+def build_model() -> ChatNVIDIA:
+    api_key = os.environ.get("NVIDIA_API_KEY", "").strip()
+    if not api_key:
+        msg = (
+            "NVIDIA_API_KEY is not set. Create a free key at https://build.nvidia.com and add "
+            "NVIDIA_API_KEY=nvapi-... to your .env file."
+        )
+        raise RuntimeError(msg)
+
+    return ChatNVIDIA(
+        model=os.environ.get("NVIDIA_MODEL", "").strip() or DEFAULT_MODEL,
+        api_key=api_key,
+        temperature=1,
+        top_p=0.95,
+        max_completion_tokens=16384,
+        model_kwargs={"chat_template_kwargs": {"enable_thinking": True}},
+    )
+
+
+def make_output_safe() -> None:
+    if isinstance(sys.stdout, io.TextIOWrapper):
+        sys.stdout.reconfigure(errors="replace")
+
+
 async def main() -> None:
+    model = build_model()
+
     async with mcp_adapter:
         tools = await mcp_adapter.list_tools()
 
         for tool in tools:
             print(f"tool's name: {tool.name} tool's description: {tool.description}")  # noqa: T201
 
-        agent = create_agent(
-            model="gpt-6-luna",
-            tools=tools,
-            system_prompt="you are a helpful task management assistant",
-        )
+        agent = create_agent(model=model, tools=tools, system_prompt=SYSTEM_PROMPT)
 
         result = await agent.ainvoke(
             {
@@ -50,13 +79,15 @@ async def main() -> None:
 
 
 async def main2() -> None:
+    model = build_model()
+
     async with mcp_adapter:
         tools = await mcp_adapter.list_tools()
 
         agent = create_agent(
-            model="gpt-6-luna",
+            model=model,
             tools=tools,
-            system_prompt="you are a helpful task management assistant",
+            system_prompt=SYSTEM_PROMPT,
             checkpointer=InMemorySaver(),
         )
 
@@ -77,4 +108,5 @@ async def main2() -> None:
 
 
 if __name__ == "__main__":
+    make_output_safe()
     asyncio.run(main2())
