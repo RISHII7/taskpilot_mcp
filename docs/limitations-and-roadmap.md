@@ -1,12 +1,12 @@
 # Limitations and roadmap
 
-An honest list of what TaskPilot MCP v0.2.0 does **not** do or does imperfectly, followed by ideas
+An honest list of what TaskPilot MCP v0.2.1 does **not** do or does imperfectly, followed by ideas
 for what could come next. Nothing in the roadmap is a promise; it is where the gaps are.
 
 ## Contents
 
 - [Known limitations](#known-limitations)
-- [Why these are acceptable for 0.2.0](#why-these-are-acceptable-for-020)
+- [Why these are acceptable for 0.2.1](#why-these-are-acceptable-for-021)
 - [Roadmap](#roadmap)
 - [How a roadmap item becomes real](#how-a-roadmap-item-becomes-real)
 
@@ -34,7 +34,7 @@ for what could come next. Nothing in the roadmap is a promise; it is where the g
 | **Only three operations**: create, list, update status | No delete, no edit of title, description or priority, no due dates, tags, search or filtering (the model filters the full list itself) |
 | **No ordering control** | `list_tasks` has no `ORDER BY` |
 | **The database layer accepts any status text** | Only the tool restricts it to `todo`, `in_progress`, `done`; rows written by hand can hold anything (shown uncoloured) |
-| **No migrations** | Version 0.2.0 has one table; a schema change will need a documented migration step |
+| **No migrations** | Version 0.2.1 has one table; a schema change will need a documented migration step |
 | **Blank titles are accepted** | There is no validation beyond type |
 | **No pagination** | `list_tasks` returns every task; very large lists would be slow and expensive in tokens |
 
@@ -68,7 +68,7 @@ for what could come next. Nothing in the roadmap is a promise; it is where the g
 | **Diagrams are images** | Editing one means redrawing it ([diagram sources](diagrams/README.md)) |
 | **macOS is tested, but only advisory** | The macOS job can queue for a long time and never blocks a merge, so a macOS-only break could be seen after the merge ([CI/CD](ci-cd.md#when-ci-misbehaves)) |
 
-## Why these are acceptable for 0.2.0
+## Why these are acceptable for 0.2.1
 
 The project's first goal was a **complete, tested vertical slice**: storage, an MCP server, an
 agent that uses it, a pleasant terminal, and the engineering around it (types, tests, CI, security
