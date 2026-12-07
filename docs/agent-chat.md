@@ -26,9 +26,9 @@ Prerequisites: the server running ([Getting started](getting-started.md#4-start-
 `NVIDIA_API_KEY` set ([Configuration](configuration.md#nvidia_api_key)).
 
 ```bash
-uv run python src/taskpilot_mcp/langchain_client.py
+uv run taskpilot-mcp chat
 # or
-uv run python -m taskpilot_mcp.langchain_client
+uv run python src/taskpilot_mcp/langchain_client.py
 ```
 
 The chat starts by building the model. **If the key is missing it stops right there**, before it

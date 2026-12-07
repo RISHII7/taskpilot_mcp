@@ -32,10 +32,11 @@ from your own client.
 ## Running the server
 
 ```bash
-uv run python src/taskpilot_mcp/server.py
+uv run taskpilot-mcp serve
+# or: uv run python src/taskpilot_mcp/server.py
 ```
 
-The server stays in the foreground; stop it with Ctrl+C. Because FastMCP registers the tools when
+`--host` and `--port` override `TASKPILOT_HOST` and `TASKPILOT_PORT` for this run. The server stays in the foreground; stop it with Ctrl+C. Because FastMCP registers the tools when
 the module is loaded, **restart the server after you add, rename or change a tool.** A client
 that reports `Unknown tool` is talking to a server that is older than the code on disk.
 

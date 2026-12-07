@@ -16,10 +16,8 @@ for what could come next. Nothing in the roadmap is a promise; it is where the g
 
 | Limitation | Effect | Workaround |
 | --- | --- | --- |
-| **The `taskpilot-mcp` console command is a placeholder.** It prints `Hello from taskpilot-mcp!` and exits | Installing the package gives no usable command | Run the server and chat as modules or scripts: `python -m taskpilot_mcp.server`, `python -m taskpilot_mcp.langchain_client` |
-| **The Docker image starts the placeholder**, because its entrypoint is that command | `docker run` alone does nothing useful | Override the entrypoint ([Docker](docker.md#run-it)) |
+| **The Docker image does not start the server by default.** Its entrypoint is the `taskpilot-mcp` command, which prints its help without a subcommand | `docker run` alone does nothing useful | Pass `serve --host 0.0.0.0` ([Docker](docker.md#run-it)) |
 | **Not published to PyPI.** The trusted publisher is not registered, and publishing is off | No `pip install taskpilot-mcp` | Install from a clone with `uv sync`, or use the release's wheel from GitHub |
-| **Source-checkout layout assumed by the scripts** | The documented commands use `src/taskpilot_mcp/...` paths | Use the `-m` form from any directory with the package installed |
 
 ### Configuration
 
@@ -86,8 +84,6 @@ decides ([GOVERNANCE.md](../GOVERNANCE.md)).
 
 ### Make it installable
 
-- A real console command with subcommands, for example `taskpilot-mcp serve`, `taskpilot-mcp chat`
-  and `taskpilot-mcp tasks`, replacing the placeholder.
 - Make the Docker image start the server by default (and let it bind to all interfaces when told
   to).
 - Register the PyPI trusted publisher, enable `PUBLISH_TO_PYPI` and publish releases.

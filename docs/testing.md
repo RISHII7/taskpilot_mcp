@@ -21,7 +21,7 @@ How the test suite is built, what it covers, and how to write tests that fit in.
 | Fact | Value |
 | --- | --- |
 | Framework | pytest 9 with `pytest-asyncio` (`asyncio_mode = "auto"`) and `pytest-cov` |
-| Tests | **369** |
+| Tests | **402** |
 | Coverage | **100%** of lines and branches (enforced floor: 80%) |
 | Warnings | Treated as errors (`filterwarnings = ["error"]`) |
 | Network | None |
@@ -57,13 +57,14 @@ data), and run everything else for real.** So when the agent test says a task mo
 | File | Tests | What it covers |
 | --- | --- | --- |
 | [`test_database.py`](../tests/test_database.py) | 46 | Schema, round trips, duplicate ids, SQL-as-text, Unicode, closed connections, unknown ids, and every rule of data-directory resolution |
-| [`test_config.py`](../tests/test_config.py) | 44 | The address settings: defaults, every override, blank and invalid values, IPv6, wildcard hosts, and that the server, demo client and chat really use them |
+| [`test_config.py`](../tests/test_config.py) | 47 | The address settings: defaults, every override, blank and invalid values, IPv6, wildcard hosts, and that the server, demo client and chat really use them |
+| [`test_cli.py`](../tests/test_cli.py) | 30 | The `taskpilot-mcp` command: help, version, `serve` options and failures (bad port, taken port, Ctrl+C), `tasks` against the in-memory server, `chat` with the model and the loop replaced, exit codes and messages |
 | [`test_server.py`](../tests/test_server.py) | 49 | The three tools through FastMCP's in-memory transport: schemas, defaults, validation, error results, lifecycle, start-up (the lifespan) |
 | [`test_client.py`](../tests/test_client.py) | 29 | The demo client against the real server in memory: every helper, error handling, the `__main__` path, the configured URL |
 | [`test_langchain_client.py`](../tests/test_langchain_client.py) | 70 | `build_model` (key handling, options, no network), `main`, `main2` (every command, memory, errors, Ctrl+D, empty lines), `run_turn`, output safety, the `__main__` path |
 | [`test_ui.py`](../tests/test_ui.py) | 108 | Every renderer, task-table colours and edge cases, tool-result parsing, line helpers, the input fallback, the prompt_toolkit session set-up |
 | [`test_release_tools.py`](../tests/test_release_tools.py) | 20 | The release helper script: tag format, version agreement, changelog sections |
-| [`test_smoke.py`](../tests/test_smoke.py) | 3 | The package imports and its metadata is right |
+| [`test_smoke.py`](../tests/test_smoke.py) | 3 | The package imports, the entry point is callable and the metadata is right |
 
 ## Fixtures
 
