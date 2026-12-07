@@ -57,7 +57,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, windows-latest, macos-latest]
+        os: [ubuntu-latest, windows-latest]
         python: ["3.12", "3.13"]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -87,6 +87,31 @@ jobs:
           path: coverage.xml
           if-no-files-found: error
           retention-days: 14
+
+  # Advisory: the macOS runner pool is often backed up, so this job is deliberately NOT in the
+  # `needs` of ci-success and never blocks a merge. It still runs on every pull request and push
+  # and shows its result; a failure here is a signal to look, not a gate. Newest Python only.
+  test-macos:
+    name: Test (py3.13, macos-latest, advisory)
+    runs-on: macos-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          python-version: "3.13"
+          enable-cache: true
+
+      - name: Install dependencies
+        run: uv sync --all-groups
+
+      - name: Run tests with coverage
+        run: uv run pytest --cov --cov-report=term-missing
 
   build:
     name: Build & verify package
@@ -190,6 +215,7 @@ jobs:
   ci-success:
     name: CI success
     if: always()
+    # test-macos is left out on purpose: it is advisory (see its comment above).
     needs: [lint, test, build, docker]
     runs-on: ubuntu-latest
     timeout-minutes: 5

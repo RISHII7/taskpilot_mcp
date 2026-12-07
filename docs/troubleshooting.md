@@ -100,7 +100,7 @@ problems in one command.
 | Pre-commit blocks with a message about the commit message | Not a Conventional Commit | `type: lower-case subject`, for example `fix: handle an empty list` |
 | gitleaks blocks a commit | It found something that looks like a secret | Remove it. If it is a real key, revoke it first |
 | `mypy` complains about a missing return type | Strict mode | Annotate the function, including `-> None` |
-| A macOS CI job is stuck **Queued** | Runner scarcity | `gh run cancel <id>`, then `gh run rerun <id> --failed` ([CI/CD](ci-cd.md#when-ci-misbehaves)) |
+| The advisory macOS CI job is stuck **Queued** | Runner scarcity; it is not required, so it does not block a merge | Ignore it, or `gh run cancel <id>` then `gh run rerun <id> --failed` ([CI/CD](ci-cd.md#when-ci-misbehaves)) |
 | `git checkout <file>` wiped my edits | It discards uncommitted changes | Copy the file aside before experiments; restore from the copy |
 | A `PYTHONUTF8`-less script crashes writing a check mark | cp1252 console | Set `PYTHONUTF8=1` |
 

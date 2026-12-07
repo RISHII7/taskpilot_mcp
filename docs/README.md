@@ -1,6 +1,6 @@
 # TaskPilot MCP documentation
 
-This is the documentation for **TaskPilot MCP v0.2.0**. It describes what the code does today.
+This is the documentation for **TaskPilot MCP v0.2.1**. It describes what the code does today.
 Where something does not exist yet, the text says so; the full list is in
 [Limitations and roadmap](limitations-and-roadmap.md).
 

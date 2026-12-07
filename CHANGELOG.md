@@ -10,6 +10,18 @@ project adheres to [Semantic Versioning 2.0.0](https://semver.org/spec/v2.0.0.ht
 
 ## [Unreleased]
 
+## [0.2.1] - 2026-12-07
+
+> **Faster merges.** macOS testing no longer blocks them.
+
+### Changed
+
+- **macOS testing is advisory.** The macOS test is now its own job, `Test (py3.13, macos-latest,
+  advisory)`, on Python 3.13 only, and it is not part of `CI success`, so it never blocks a merge.
+  The macOS runner pool is often backed up and every pull request was waiting on it. It still runs
+  on every pull request and push. The required test matrix is Python 3.12 and 3.13 on Linux and
+  Windows. ([#56], [#57])
+
 ## [0.2.0] - 2026-12-07
 
 > **A usable command line.** `taskpilot-mcp serve`, `chat` and `tasks` replace the placeholder
@@ -191,11 +203,14 @@ project adheres to [Semantic Versioning 2.0.0](https://semver.org/spec/v2.0.0.ht
 - All third-party GitHub Actions are pinned to full commit SHAs, and every workflow declares
   least-privilege `permissions`. ([#3])
 
-[Unreleased]: https://github.com/RISHII7/taskpilot_mcp/compare/v0.2.0...dev
+[Unreleased]: https://github.com/RISHII7/taskpilot_mcp/compare/v0.2.1...dev
+[0.2.1]: https://github.com/RISHII7/taskpilot_mcp/releases/tag/v0.2.1
 [0.2.0]: https://github.com/RISHII7/taskpilot_mcp/releases/tag/v0.2.0
 [0.1.1]: https://github.com/RISHII7/taskpilot_mcp/releases/tag/v0.1.1
 [0.1.0]: https://github.com/RISHII7/taskpilot_mcp/releases/tag/v0.1.0
 [#46]: https://github.com/RISHII7/taskpilot_mcp/issues/46
+[#57]: https://github.com/RISHII7/taskpilot_mcp/pull/57
+[#56]: https://github.com/RISHII7/taskpilot_mcp/issues/56
 [#50]: https://github.com/RISHII7/taskpilot_mcp/pull/50
 [#45]: https://github.com/RISHII7/taskpilot_mcp/issues/45
 [#49]: https://github.com/RISHII7/taskpilot_mcp/pull/49
