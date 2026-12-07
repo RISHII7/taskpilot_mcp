@@ -10,14 +10,11 @@ project adheres to [Semantic Versioning 2.0.0](https://semver.org/spec/v2.0.0.ht
 
 ## [Unreleased]
 
-### Changed
+## [0.2.0] - 2026-12-07
 
-- **The Docker image runs the server by default**: `CMD ["serve", "--host", "0.0.0.0"]` behind the
-  `taskpilot-mcp` entrypoint, with `EXPOSE 8000`, so `docker run -p 127.0.0.1:8000:8000
-  taskpilot-mcp` serves the tools. Other commands go after the image name
-  (`docker run --rm taskpilot-mcp --version`). The CI Docker job now starts the server in the
-  image, reads the tasks back from inside the container and checks that the published port
-  answers. ([#46], [#50])
+> **A usable command line.** `taskpilot-mcp serve`, `chat` and `tasks` replace the placeholder
+> console script, the server address is configurable, and the Docker image runs the server by
+> default.
 
 ### Added
 
@@ -32,6 +29,15 @@ project adheres to [Semantic Versioning 2.0.0](https://semver.org/spec/v2.0.0.ht
   agent chat connect, through the new `taskpilot_mcp.config` module. Defaults are unchanged
   (`http://127.0.0.1:8000/mcp`); `FASTMCP_HOST` still works as a fallback for the host. An invalid
   port or URL stops the program with a message that names the variable. ([#47], [#48])
+
+### Changed
+
+- **The Docker image runs the server by default**: `CMD ["serve", "--host", "0.0.0.0"]` behind the
+  `taskpilot-mcp` entrypoint, with `EXPOSE 8000`, so `docker run -p 127.0.0.1:8000:8000
+  taskpilot-mcp` serves the tools. Other commands go after the image name
+  (`docker run --rm taskpilot-mcp --version`). The CI Docker job now starts the server in the
+  image, reads the tasks back from inside the container and checks that the published port
+  answers. ([#46], [#50])
 
 ### Fixed
 
@@ -185,7 +191,8 @@ project adheres to [Semantic Versioning 2.0.0](https://semver.org/spec/v2.0.0.ht
 - All third-party GitHub Actions are pinned to full commit SHAs, and every workflow declares
   least-privilege `permissions`. ([#3])
 
-[Unreleased]: https://github.com/RISHII7/taskpilot_mcp/compare/v0.1.1...dev
+[Unreleased]: https://github.com/RISHII7/taskpilot_mcp/compare/v0.2.0...dev
+[0.2.0]: https://github.com/RISHII7/taskpilot_mcp/releases/tag/v0.2.0
 [0.1.1]: https://github.com/RISHII7/taskpilot_mcp/releases/tag/v0.1.1
 [0.1.0]: https://github.com/RISHII7/taskpilot_mcp/releases/tag/v0.1.0
 [#46]: https://github.com/RISHII7/taskpilot_mcp/issues/46
