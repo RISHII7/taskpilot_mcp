@@ -35,14 +35,18 @@ async def create_task_using_mcp() -> Any:
     return result.data
 
 
-async def update_task_status_from_mcp() -> Any:
+async def update_task_status_from_mcp(task_id: str, status: str = "in_progress") -> Any:
     async with client:
         print("testing update normally")  # noqa: T201
         result = await client.call_tool(
             "update_task_status",
-            {"task_id": "30a1197d-25ba-4d47-9325-d7c91e475d2e", "status": "in_progress"},
+            {"task_id": task_id, "status": status},
         )
         print(result.data)  # noqa: T201
+
+    # The server reports an unknown id as {"error": ...} instead of raising; do not hide it.
+    if "error" in result.data:
+        raise RuntimeError(result.data["error"])
 
     return result.data
 
@@ -57,10 +61,15 @@ async def list_tasks_using_mcp() -> Any:
     return result.data
 
 
+async def main() -> None:
+    await get_tools_from_server()
+    await list_tasks_using_mcp()
+    task = await create_task_using_mcp()
+    await list_tasks_using_mcp()
+    # Update the task that was just created, using the id the server generated for it.
+    await update_task_status_from_mcp(task["task_id"], "in_progress")
+    await list_tasks_using_mcp()
+
+
 if __name__ == "__main__":
-    asyncio.run(get_tools_from_server())
-    asyncio.run(list_tasks_using_mcp())
-    asyncio.run(create_task_using_mcp())
-    asyncio.run(list_tasks_using_mcp())
-    asyncio.run(update_task_status_from_mcp())
-    asyncio.run(list_tasks_using_mcp())
+    asyncio.run(main())
