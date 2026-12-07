@@ -114,7 +114,19 @@ jobs:
         run: |
           uv venv --python 3.12 "$RUNNER_TEMP/smoke"
           uv pip install --python "$RUNNER_TEMP/smoke" dist/*.whl
-          "$RUNNER_TEMP/smoke/bin/taskpilot-mcp"
+          cli="$RUNNER_TEMP/smoke/bin/taskpilot-mcp"
+          "$cli" --version
+          # Start the real server from the installed wheel and read it back with `tasks`.
+          export TASKPILOT_DATA_DIR="$RUNNER_TEMP/smoke-data" TASKPILOT_PORT=8765
+          "$cli" serve &
+          server=$!
+          trap 'kill "$server"' EXIT
+          ok=no
+          for _ in $(seq 1 30); do
+            if "$cli" tasks; then ok=yes; break; fi
+            sleep 1
+          done
+          test "$ok" = yes
 
       - name: Upload distributions
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -147,8 +159,26 @@ jobs:
           cache-from: type=gha
           cache-to: type=gha,mode=max
 
-      - name: Smoke test the image
-        run: docker run --rm taskpilot-mcp:ci
+      - name: Smoke test the image (the command runs)
+        run: docker run --rm taskpilot-mcp:ci --version
+
+      - name: Smoke test the image (the server starts and answers)
+        run: |
+          container="$(docker run --detach --publish 127.0.0.1:8000:8000 taskpilot-mcp:ci)"
+          trap 'docker logs "$container" || true; docker rm --force "$container" > /dev/null' EXIT
+          # Read the tasks from inside the container: proves the server runs as the non-root user
+          # and can create its database in /data.
+          ok=no
+          for _ in $(seq 1 30); do
+            if docker exec "$container" taskpilot-mcp tasks; then ok=yes; break; fi
+            sleep 1
+          done
+          test "$ok" = yes
+          # Any HTTP answer through the published port proves the server listens on all interfaces
+          # inside the container (000 means the connection failed).
+          code="$(curl --silent --output /dev/null --write-out '%{http_code}' http://127.0.0.1:8000/mcp || true)"
+          echo "GET /mcp through the published port: HTTP $code"
+          test "$code" != 000
 
       - name: Confirm the container does not run as root
         run: |

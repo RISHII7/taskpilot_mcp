@@ -26,9 +26,9 @@ Prerequisites: the server running ([Getting started](getting-started.md#4-start-
 `NVIDIA_API_KEY` set ([Configuration](configuration.md#nvidia_api_key)).
 
 ```bash
-uv run python src/taskpilot_mcp/langchain_client.py
+uv run taskpilot-mcp chat
 # or
-uv run python -m taskpilot_mcp.langchain_client
+uv run python src/taskpilot_mcp/langchain_client.py
 ```
 
 The chat starts by building the model. **If the key is missing it stops right there**, before it
@@ -167,7 +167,7 @@ The functions are importable and are what the tests use:
 | Name | Purpose |
 | --- | --- |
 | `build_model()` | Returns the configured `ChatNVIDIA`; raises `RuntimeError` without a key |
-| `mcp_adapter` | The shared `MCPAdapter("http://127.0.0.1:8000/mcp")`; tests replace it with an in-memory server |
+| `mcp_adapter` | The shared `MCPAdapter(config.resolve_url())`, by default `http://127.0.0.1:8000/mcp`; tests replace it with an in-memory server |
 | `run_turn(agent, text, config=None)` | Send one message and render the steps and the answer |
 | `fetch_tasks(tools)` | Call `list_tasks` directly; returns the tasks or `None` |
 | `handle_command(line, tools, banner)` | Run one slash command; returns `True` when the conversation should restart |

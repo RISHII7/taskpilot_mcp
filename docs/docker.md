@@ -16,11 +16,9 @@ is the [`Dockerfile`](../Dockerfile).
 
 ## Read this first
 
-The image's default command (`ENTRYPOINT ["taskpilot-mcp"]`) is the **placeholder** console script,
-which prints a greeting and exits. To run the **server** in a container you override the
-entrypoint, as shown in [Run it](#run-it). Making the image start the server by default depends on
-turning the console script into a real command; it is on the
-[roadmap](limitations-and-roadmap.md#roadmap).
+The image runs the **MCP server** by default: its entrypoint is the `taskpilot-mcp` command and
+its default arguments are `serve --host 0.0.0.0` (see [Run it](#run-it)). The server has **no
+authentication**, so publish its port only to your own machine (`-p 127.0.0.1:8000:8000`).
 
 ## What the image is
 
@@ -45,47 +43,49 @@ Optional build arguments fill the OCI labels; the release workflow sets them:
 
 ```bash
 docker build -t taskpilot-mcp \
-  --build-arg VERSION=0.1.0 \
+  --build-arg VERSION=0.2.0 \
   --build-arg REVISION="$(git rev-parse HEAD)" \
   --build-arg CREATED="$(date -u +%Y-%m-%dT%H:%M:%SZ)" .
 ```
 
 ## Run it
 
-The default command (what CI smoke-tests):
+The server, the way the image runs by default:
 
 ```bash
-docker run --rm taskpilot-mcp
-# Hello from taskpilot-mcp!
-```
-
-The **server** in a container:
-
-```bash
-docker run --rm -p 8000:8000 \
-  -e FASTMCP_HOST=0.0.0.0 \
+docker run --rm \
+  -p 127.0.0.1:8000:8000 \
   -v taskpilot-data:/data \
-  --entrypoint python taskpilot-mcp -m taskpilot_mcp.server
+  taskpilot-mcp
 ```
+
+Then connect a client to `http://127.0.0.1:8000/mcp` as usual.
 
 What each part does:
 
 | Part | Why |
 | --- | --- |
-| `--entrypoint python ... -m taskpilot_mcp.server` | Replaces the placeholder with the server |
-| `-e FASTMCP_HOST=0.0.0.0` | The server binds to `127.0.0.1` by default, which inside a container is unreachable from outside. This makes it listen on all of the container's interfaces |
-| `-p 8000:8000` | Publishes the port. Use `-p 127.0.0.1:8000:8000` to expose it **only** to your own machine |
+| (the image's default command) | `serve --host 0.0.0.0`: inside a container the server must listen on all of the container's interfaces, or a published port could not reach it. On your own machine it still defaults to `127.0.0.1` |
+| `-p 127.0.0.1:8000:8000` | Publishes the port **only to your own machine**. `-p 8000:8000` exposes it to every network the host is on |
 | `-v taskpilot-data:/data` | Keeps tasks between runs ([below](#persisting-tasks)) |
 
-Then connect a client to `http://127.0.0.1:8000/mcp` as usual.
+Another port: the server inside the container always uses `8000`; change only the published side
+(`-p 127.0.0.1:9000:8000`) and point the client at `http://127.0.0.1:9000/mcp`. To change the
+container's own port, pass `serve --host 0.0.0.0 --port 9000` and publish that port.
+
+Other commands: anything after the image name replaces the default, so the rest of the command
+line is available.
+
+```bash
+docker run --rm taskpilot-mcp --version
+
+# With the server container running (give it a name with --name taskpilot):
+docker exec taskpilot taskpilot-mcp tasks
+```
 
 > **Security.** The server has no authentication. Publishing the port to a network (`-p 8000:8000`
 > on a machine other than your laptop) exposes your tasks to anyone who can reach it. Keep the
 > `127.0.0.1:` prefix unless you have put something in front of it. See [Security](security.md).
-
-> **Not covered by CI.** CI builds the image, runs the default command and checks that the user is
-> not root. The server-in-a-container recipe above follows from how FastMCP reads `FASTMCP_HOST`
-> but is not exercised by an automated test. If it does not work for you, please open an issue.
 
 ## Persisting tasks
 
@@ -117,11 +117,11 @@ Every release publishes a multi-architecture image to the GitHub Container Regis
 | --- | --- |
 | Name | `ghcr.io/rishii7/taskpilot_mcp` |
 | Architectures | `linux/amd64`, `linux/arm64` |
-| Tags | `0.1.0` (exact), `0.1` (minor line), and `latest` for stable releases. A bare major tag (`0`) is **not** published while the project is `0.x` |
+| Tags | `0.2.0` (exact), `0.2` (minor line), and `latest` for stable releases. A bare major tag (`0`) is **not** published while the project is `0.x` |
 | Provenance | Build provenance and an SBOM are attached, and the image is attested |
 
 ```bash
-docker pull ghcr.io/rishii7/taskpilot_mcp:0.1.0
+docker pull ghcr.io/rishii7/taskpilot_mcp:0.2.0
 ```
 
 If the pull is denied, the package may not have been made public yet; the repository owner can
@@ -148,8 +148,15 @@ Only the packages and the locked dependencies are in the image: no tests, no `.g
 The **Docker build & smoke test** job on every pull request:
 
 1. builds the image (not pushed);
-2. runs the default command (`docker run --rm taskpilot-mcp:ci`);
-3. confirms the container user is not root.
+2. runs `docker run --rm taskpilot-mcp:ci --version`;
+3. starts the container in the background with its port published to `127.0.0.1`, reads the tasks
+   from inside it with `taskpilot-mcp tasks` (so the server runs, as the non-root user, and
+   creates its database in `/data`), and asks `GET /mcp` through the published port (any HTTP
+   answer proves the server listens on all interfaces inside the container);
+4. confirms the container user is not root.
+
+Not covered: the chat inside a container, a named volume keeping data across container restarts,
+and a host folder with different ownership.
 
 The release workflow additionally builds for both architectures and pushes the tagged image with
 provenance and an SBOM. See [CI/CD](ci-cd.md) and [Releasing](releasing.md).

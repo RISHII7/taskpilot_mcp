@@ -26,10 +26,13 @@ problems in one command.
 | Symptom | Cause | Fix |
 | --- | --- | --- |
 | `Unknown tool: 'list_tasks'` (or any tool name) | The running server was started **before** the tool existed; the tool list is read once at start-up | Stop the server (Ctrl+C) and start it again |
-| A connection error (for example connection refused) when a client or the chat starts | The server is not running | Start it: `uv run python src/taskpilot_mcp/server.py` |
-| `address already in use` or a failure to bind port 8000 when starting the server | Another process holds port 8000, often a server you forgot to stop | Find it: PowerShell `Get-NetTCPConnection -LocalPort 8000`, or `lsof -i :8000` on macOS and Linux. Stop it, or stop the old server. The port is fixed in code today |
-| The server runs but the client still cannot connect | The client URL does not match | Both must use `http://127.0.0.1:8000/mcp` (the path `/mcp` matters). See [Configuration](configuration.md#fixed-in-code) |
-| Works on the same machine, not from another | By design: it binds to `127.0.0.1` | See [Security](security.md#running-the-server-safely) before changing that |
+| A connection error (for example connection refused) when a client or the chat starts | The server is not running | Start it: `uv run taskpilot-mcp serve` |
+| `taskpilot-mcp: error: could not read the tasks` or `could not run the chat`, ending `Start it with: taskpilot-mcp serve` | The command could not reach the server at the URL it uses (the message names the cause) | Start the server in another terminal. If it is already running, make sure the port or `TASKPILOT_URL` match on both sides |
+| `taskpilot-mcp: error: the server could not start` after a line such as `error while attempting to bind` | The port is already taken | Stop the other server, or start this one on another port: `taskpilot-mcp serve --port 8001` |
+| `taskpilot-mcp: error: TASKPILOT_PORT must be a whole number from 1 to 65535` (exit code 2), or the same for `TASKPILOT_URL` or `--port` | A setting holds a value that cannot be used | Fix or unset that variable ([Configuration](configuration.md#taskpilot_port)) |
+| `address already in use` or a failure to bind port 8000 when starting the server | Another process holds port 8000, often a server you forgot to stop | Find it: PowerShell `Get-NetTCPConnection -LocalPort 8000`, or `lsof -i :8000` on macOS and Linux. Stop it, or stop the old server, or start the new one on another port with `TASKPILOT_PORT` ([Configuration](configuration.md#taskpilot_port)) |
+| The server runs but the client still cannot connect | The client URL does not match | The server's `TASKPILOT_PORT` and the client's `TASKPILOT_PORT` or `TASKPILOT_URL` must agree; by default both use `http://127.0.0.1:8000/mcp` (the path `/mcp` matters). See [Configuration](configuration.md#taskpilot_url) |
+| Works on the same machine, not from another | By design: it binds to `127.0.0.1` unless `TASKPILOT_HOST` says otherwise | See [Security](security.md#running-the-server-safely) before changing that |
 | Claude Code does not show the tools | The server is not running, or the project's `.mcp.json` server was not approved | Start the server, then approve `taskpilot-mcp` when Claude Code asks (or check `/mcp`) |
 
 ## The agent chat
@@ -79,8 +82,8 @@ problems in one command.
 
 | Symptom | Cause | Fix |
 | --- | --- | --- |
-| `docker run taskpilot-mcp` prints `Hello from taskpilot-mcp!` and exits | The image's default command is still the placeholder | Run the server with `--entrypoint python ... -m taskpilot_mcp.server` ([Docker](docker.md#run-it)) |
-| The server runs in the container but the host cannot connect | It binds to `127.0.0.1` inside the container | Add `-e FASTMCP_HOST=0.0.0.0` and publish the port (`-p 127.0.0.1:8000:8000`) |
+| `docker run taskpilot-mcp` seems to hang after printing server log lines | It is the server: the image runs `serve` by default and stays in the foreground | Nothing is wrong. Stop it with Ctrl+C (`--rm` removes the container), or add `--detach` to run it in the background |
+| The server runs in the container but the host cannot connect | The port is not published, or a command that replaced the default (for example `serve` alone) leaves the server on `127.0.0.1` inside the container | Publish it (`-p 127.0.0.1:8000:8000`) and, if you override the command, keep `--host 0.0.0.0` |
 | `unable to open database file` or a permission error on a mounted folder | The folder is not writable by uid 10001 | `chown 10001:10001` the folder, or use a named volume |
 | Tasks vanish when the container is removed | No volume on `/data` | Mount one: `-v taskpilot-data:/data` |
 | Pulling `ghcr.io/rishii7/taskpilot_mcp` is denied | The package is not public yet | Ask the maintainer to make it public, or build locally: `docker build -t taskpilot-mcp .` |

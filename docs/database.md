@@ -153,6 +153,6 @@ SQLite is designed for local disks.
 
 - Built for a personal task list, not for many simultaneous writers. SQLite serialises writers, so
   concurrent writes queue up, which is fine at this scale.
-- There is no migration system. Version 0.1.0 has one table; a future change to the schema will
+- There is no migration system. Version 0.2.0 has one table; a future change to the schema will
   need a documented migration step. See [Limitations and roadmap](limitations-and-roadmap.md).
 - There is no delete operation and no soft-delete. Use the reset above, or SQL by hand.

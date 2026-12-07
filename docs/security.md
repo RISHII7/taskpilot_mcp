@@ -89,7 +89,7 @@ appropriate for `127.0.0.1` and for nothing else.
 
 | Do | Do not |
 | --- | --- |
-| Keep the default `127.0.0.1` binding | Set `FASTMCP_HOST=0.0.0.0` on a machine reachable from a network |
+| Keep the default `127.0.0.1` binding | Set `TASKPILOT_HOST=0.0.0.0` (or `FASTMCP_HOST`) on a machine reachable from a network |
 | In Docker, publish as `-p 127.0.0.1:8000:8000` | Publish `-p 8000:8000` on a shared host |
 | Back up `data/tasks.db` | Share the database file between servers on a network drive |
 | Treat anyone who can reach the port as able to read and change every task | Assume the schema validation is an access control: it is not |

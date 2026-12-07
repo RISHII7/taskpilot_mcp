@@ -1,12 +1,12 @@
 # Limitations and roadmap
 
-An honest list of what TaskPilot MCP v0.1.0 does **not** do or does imperfectly, followed by ideas
+An honest list of what TaskPilot MCP v0.2.0 does **not** do or does imperfectly, followed by ideas
 for what could come next. Nothing in the roadmap is a promise; it is where the gaps are.
 
 ## Contents
 
 - [Known limitations](#known-limitations)
-- [Why these are acceptable for 0.1.0](#why-these-are-acceptable-for-010)
+- [Why these are acceptable for 0.2.0](#why-these-are-acceptable-for-020)
 - [Roadmap](#roadmap)
 - [How a roadmap item becomes real](#how-a-roadmap-item-becomes-real)
 
@@ -16,16 +16,13 @@ for what could come next. Nothing in the roadmap is a promise; it is where the g
 
 | Limitation | Effect | Workaround |
 | --- | --- | --- |
-| **The `taskpilot-mcp` console command is a placeholder.** It prints `Hello from taskpilot-mcp!` and exits | Installing the package gives no usable command | Run the server and chat as modules or scripts: `python -m taskpilot_mcp.server`, `python -m taskpilot_mcp.langchain_client` |
-| **The Docker image starts the placeholder**, because its entrypoint is that command | `docker run` alone does nothing useful | Override the entrypoint ([Docker](docker.md#run-it)) |
 | **Not published to PyPI.** The trusted publisher is not registered, and publishing is off | No `pip install taskpilot-mcp` | Install from a clone with `uv sync`, or use the release's wheel from GitHub |
-| **Source-checkout layout assumed by the scripts** | The documented commands use `src/taskpilot_mcp/...` paths | Use the `-m` form from any directory with the package installed |
 
 ### Configuration
 
 | Limitation | Effect |
 | --- | --- |
-| **Host, port and path are fixed**: `127.0.0.1`, `8000`, `/mcp` | Two servers cannot run side by side; a busy port needs a code change. Three places hold the URL (`server.py`, `client.py`, `langchain_client.py`) plus `.mcp.json` |
+| **The path is fixed at `/mcp`**; `.mcp.json` holds its own copy of the URL | Claude Code's config does not follow `TASKPILOT_PORT`; edit `.mcp.json` if you move the server |
 | **Model sampling and the system prompt are constants** | `temperature`, `top_p`, token limit and the prompt need a code edit |
 | **The server does not read `.env`** | Set its variables in the environment |
 | **The data directory is fixed at import time** | A change needs a restart |
@@ -37,7 +34,7 @@ for what could come next. Nothing in the roadmap is a promise; it is where the g
 | **Only three operations**: create, list, update status | No delete, no edit of title, description or priority, no due dates, tags, search or filtering (the model filters the full list itself) |
 | **No ordering control** | `list_tasks` has no `ORDER BY` |
 | **The database layer accepts any status text** | Only the tool restricts it to `todo`, `in_progress`, `done`; rows written by hand can hold anything (shown uncoloured) |
-| **No migrations** | Version 0.1.0 has one table; a schema change will need a documented migration step |
+| **No migrations** | Version 0.2.0 has one table; a schema change will need a documented migration step |
 | **Blank titles are accepted** | There is no validation beyond type |
 | **No pagination** | `list_tasks` returns every task; very large lists would be slow and expensive in tokens |
 
@@ -67,17 +64,15 @@ for what could come next. Nothing in the roadmap is a promise; it is where the g
 | Limitation | Effect |
 | --- | --- |
 | **The real model and a real terminal are not in the automated tests** | Checked by hand ([Testing](testing.md#what-the-tests-do-not-cover)) |
-| **The server-in-a-container recipe is not exercised by CI** | CI builds the image and runs its default command only |
-| **Path labels for the agent are stale.** The labeler's `area: agent` and `area: tools` patterns look for `agent*` and `tools/**`, but the code is in `langchain_client.py` and `server.py` | Add those labels by hand, or update `.github/labeler.yml` |
+| **The container is only smoke-tested** | CI starts the server in the image and reads the tasks back; the chat in a container and data surviving a restart are not tested |
 | **Diagrams are images** | Editing one means redrawing it ([diagram sources](diagrams/README.md)) |
 | **A macOS CI job can queue for a long time** | Cancel and re-run it ([CI/CD](ci-cd.md#when-ci-misbehaves)) |
 
-## Why these are acceptable for 0.1.0
+## Why these are acceptable for 0.2.0
 
 The project's first goal was a **complete, tested vertical slice**: storage, an MCP server, an
 agent that uses it, a pleasant terminal, and the engineering around it (types, tests, CI, security
-scanning, releases). Breadth, such as more tools or a real CLI, comes after the foundations are
-solid. The limitations above are mostly things deliberately left for the next step, and each is
+scanning, releases). Breadth, such as more tools, comes after the foundations are solid. The limitations above are mostly things deliberately left for the next step, and each is
 documented here so no one is surprised by it.
 
 ## Roadmap
@@ -87,16 +82,10 @@ decides ([GOVERNANCE.md](../GOVERNANCE.md)).
 
 ### Make it installable
 
-- A real console command with subcommands, for example `taskpilot-mcp serve`, `taskpilot-mcp chat`
-  and `taskpilot-mcp tasks`, replacing the placeholder.
-- Make the Docker image start the server by default (and let it bind to all interfaces when told
-  to).
 - Register the PyPI trusted publisher, enable `PUBLISH_TO_PYPI` and publish releases.
 
 ### Make it configurable
 
-- Environment variables for the server host and port, and for the URL clients use, so there is one
-  setting instead of three constants.
 - Settings for the model parameters and the system prompt.
 - Read `.env` in the server too.
 
@@ -118,7 +107,6 @@ decides ([GOVERNANCE.md](../GOVERNANCE.md)).
 ### Make it easier to maintain
 
 - Tests that run the server in a container.
-- Update `.github/labeler.yml` to the current module names.
 - A documentation site built from `docs/` with live Mermaid, if the hosting supports it.
 
 ## How a roadmap item becomes real

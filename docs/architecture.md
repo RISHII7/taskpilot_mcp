@@ -41,11 +41,13 @@ import the server; they talk to it only through the protocol.
 | Module | Responsibility | Depends on |
 | --- | --- | --- |
 | [`database.py`](../src/taskpilot_mcp/database.py) | Decide where the file lives, create the table, save, list and update tasks | standard library only |
-| [`server.py`](../src/taskpilot_mcp/server.py) | Define the three MCP tools, validate inputs, create ids, run start-up | `database`, `fastmcp` |
-| [`client.py`](../src/taskpilot_mcp/client.py) | A scripted tour of every tool, without a model | `fastmcp` |
-| [`langchain_client.py`](../src/taskpilot_mcp/langchain_client.py) | Build the model, run the agent, the chat loop and the slash commands | `database` (for the history path), `ui`, `langchain`, `langgraph`, NVIDIA integration |
+| [`config.py`](../src/taskpilot_mcp/config.py) | Decide where the server listens and where the clients connect, from environment variables | standard library only |
+| [`server.py`](../src/taskpilot_mcp/server.py) | Define the three MCP tools, validate inputs, create ids, run start-up, `run()` | `database`, `config`, `fastmcp` |
+| [`client.py`](../src/taskpilot_mcp/client.py) | A scripted tour of every tool, without a model | `config`, `fastmcp` |
+| [`langchain_client.py`](../src/taskpilot_mcp/langchain_client.py) | Build the model, run the agent, the chat loop and the slash commands | `config`, `database` (for the history path), `ui`, `langchain`, `langgraph`, NVIDIA integration |
 | [`ui.py`](../src/taskpilot_mcp/ui.py) | Turn values into styled output and read the user's line | `rich`, `prompt_toolkit` |
-| [`__init__.py`](../src/taskpilot_mcp/__init__.py) | The `taskpilot-mcp` console script (a placeholder) | none |
+| [`cli.py`](../src/taskpilot_mcp/cli.py) | The `taskpilot-mcp` command (`serve`, `chat`, `tasks`); `python -m taskpilot_mcp` runs it too | `config`, `ui`, `fastmcp`; `server` and `langchain_client` only inside the subcommand that needs them |
+| [`__init__.py`](../src/taskpilot_mcp/__init__.py) | Package marker and docstring | none |
 
 ## Layers and dependency rules
 
@@ -173,6 +175,5 @@ Each row records a choice, the reason, and what it costs.
 - **Delete, edit-title, due dates, tags.** Three operations were enough to demonstrate the whole
   stack. They are easy to add by following [Development](development.md#adding-a-tool).
 - **A web UI.** The terminal chat is the interface.
-- **A real console command.** `taskpilot-mcp` still prints a greeting.
 
 The complete list, with the reasoning, is in [Limitations and roadmap](limitations-and-roadmap.md).

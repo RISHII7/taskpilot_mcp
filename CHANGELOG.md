@@ -10,6 +10,41 @@ project adheres to [Semantic Versioning 2.0.0](https://semver.org/spec/v2.0.0.ht
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-07
+
+> **A usable command line.** `taskpilot-mcp serve`, `chat` and `tasks` replace the placeholder
+> console script, the server address is configurable, and the Docker image runs the server by
+> default.
+
+### Added
+
+- **The `taskpilot-mcp` command**: `serve` (with `--host` and `--port`), `chat` and `tasks`,
+  plus `--version` and `python -m taskpilot_mcp`, replace the placeholder console script. `tasks`
+  prints the task table through the server, with no model and no API key. Errors end as one
+  `taskpilot-mcp: error:` line with an exit code (`1` could not do the work, `2` bad option or
+  setting). The CI package check now starts the real server from the installed wheel and reads it
+  back with `tasks`. ([#45], [#49])
+- **Configurable server address**: `TASKPILOT_HOST` and `TASKPILOT_PORT` set where the server
+  listens, and `TASKPILOT_URL` (or the same two variables) sets where the demo client and the
+  agent chat connect, through the new `taskpilot_mcp.config` module. Defaults are unchanged
+  (`http://127.0.0.1:8000/mcp`); `FASTMCP_HOST` still works as a fallback for the host. An invalid
+  port or URL stops the program with a message that names the variable. ([#47], [#48])
+
+### Changed
+
+- **The Docker image runs the server by default**: `CMD ["serve", "--host", "0.0.0.0"]` behind the
+  `taskpilot-mcp` entrypoint, with `EXPOSE 8000`, so `docker run -p 127.0.0.1:8000:8000
+  taskpilot-mcp` serves the tools. Other commands go after the image name
+  (`docker run --rm taskpilot-mcp --version`). The CI Docker job now starts the server in the
+  image, reads the tasks back from inside the container and checks that the published port
+  answers. ([#46], [#50])
+
+### Fixed
+
+- **Labeler path patterns** for `area: server`, `area: tools`, `area: agent` and `area: config` now
+  match the real modules (`server.py`, `database.py`, `client.py`, `langchain_client.py`, `ui.py`);
+  they matched files that do not exist, so those labels were never applied. ([#43], [#44])
+
 ## [0.1.1] - 2026-12-07
 
 > **Documentation and CI fixes.** The complete documentation set, and two CI fixes: Dependabot no
@@ -156,9 +191,18 @@ project adheres to [Semantic Versioning 2.0.0](https://semver.org/spec/v2.0.0.ht
 - All third-party GitHub Actions are pinned to full commit SHAs, and every workflow declares
   least-privilege `permissions`. ([#3])
 
-[Unreleased]: https://github.com/RISHII7/taskpilot_mcp/compare/v0.1.1...dev
+[Unreleased]: https://github.com/RISHII7/taskpilot_mcp/compare/v0.2.0...dev
+[0.2.0]: https://github.com/RISHII7/taskpilot_mcp/releases/tag/v0.2.0
 [0.1.1]: https://github.com/RISHII7/taskpilot_mcp/releases/tag/v0.1.1
 [0.1.0]: https://github.com/RISHII7/taskpilot_mcp/releases/tag/v0.1.0
+[#46]: https://github.com/RISHII7/taskpilot_mcp/issues/46
+[#50]: https://github.com/RISHII7/taskpilot_mcp/pull/50
+[#45]: https://github.com/RISHII7/taskpilot_mcp/issues/45
+[#49]: https://github.com/RISHII7/taskpilot_mcp/pull/49
+[#47]: https://github.com/RISHII7/taskpilot_mcp/issues/47
+[#48]: https://github.com/RISHII7/taskpilot_mcp/pull/48
+[#43]: https://github.com/RISHII7/taskpilot_mcp/issues/43
+[#44]: https://github.com/RISHII7/taskpilot_mcp/pull/44
 [#39]: https://github.com/RISHII7/taskpilot_mcp/issues/39
 [#40]: https://github.com/RISHII7/taskpilot_mcp/pull/40
 [#36]: https://github.com/RISHII7/taskpilot_mcp/issues/36

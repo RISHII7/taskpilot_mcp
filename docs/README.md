@@ -1,6 +1,6 @@
 # TaskPilot MCP documentation
 
-This is the documentation for **TaskPilot MCP v0.1.0**. It describes what the code does today.
+This is the documentation for **TaskPilot MCP v0.2.0**. It describes what the code does today.
 Where something does not exist yet, the text says so; the full list is in
 [Limitations and roadmap](limitations-and-roadmap.md).
 
@@ -48,8 +48,8 @@ Where something does not exist yet, the text says so; the full list is in
   `uv run`.
 - Commands are shown for a POSIX shell. On Windows PowerShell, use `Copy-Item` instead of `cp` and
   `$env:NAME = "value"` instead of `NAME=value cmd`.
-- `127.0.0.1:8000` is the address the server listens on. It is fixed in the code today (see
-  [Configuration](configuration.md#fixed-in-code)).
+- `127.0.0.1:8000` is the address the server listens on by default; `TASKPILOT_HOST` and
+  `TASKPILOT_PORT` change it (see [Configuration](configuration.md#taskpilot_host)).
 - Diagrams are images (`docs/images/*.png`) so they look the same in every viewer: GitHub, an editor
   preview or a package page. Their editable [Mermaid](https://mermaid.js.org) sources are in
   [`docs/diagrams/`](diagrams/README.md), together with the command that redraws them.
